@@ -1,0 +1,6 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    { "name": "motion", "runtimeExecutable": "node", "runtimeArgs": [".claude/live.mjs"], "port": 4173 }
+  ]
+}

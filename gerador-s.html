@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="pt-BR">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Letra S · Builders OS</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Funnel+Display:wght@500;600;700&family=Funnel+Sans:wght@400;500;600&family=Geist+Mono&display=swap');
+*{box-sizing:border-box}
+:root{color-scheme:dark;--line:#2a2a30;--accent:#ac90ff;--muted:#a09fae;--mono:'Geist Mono',monospace;--display:'Funnel Display',sans-serif}
+body{margin:0;background:#101014;color:#f5f4fa;font:15px 'Funnel Sans',Arial,sans-serif}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;border:1px solid var(--line);background:#19191f;display:flex;align-items:center;justify-content:center;gap:9px;padding:10px 15px;font-weight:500;font-size:14px}
+button:hover{background:#26262f}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+svg{display:block}
+header,section,footer,.row,.tools,.modes,.cap{display:flex;align-items:center}
+header{height:74px;border-bottom:1px solid var(--line);padding:0 30px;gap:22px}
+.brand{font:700 21px var(--display);letter-spacing:-.9px}
+header span{border-left:1px solid #393940;padding-left:22px;color:var(--muted)}
+header button{margin-left:auto;background:#b69bff;color:#100c1d;font-weight:600;border:none;padding:12px 19px}
+header button:hover{background:#cab7ff}
+main{display:grid;grid-template-columns:minmax(0,1fr) clamp(340px,27vw,410px);min-height:calc(100dvh - 74px)}
+section{position:relative;background-color:var(--bg);--bg:#09090c;--dots:#25252e;--ink:#faf9ff;--guide:#ae91ff;--axes:#73688f;overflow:hidden;justify-content:center;min-height:620px}
+section.light{--bg:#faf9ff;--dots:#dcdbe5;--ink:#101014;--guide:#6842d9;--axes:#aba1c6}
+section.grid{background-image:radial-gradient(circle,var(--dots) .9px,transparent 1px);background-size:24px 24px;background-position:center}
+#stage{width:100%;height:100%;position:absolute;inset:0;touch-action:none;cursor:grab}
+#stage:active{cursor:grabbing}
+small,footer,.tag{font:11px var(--mono);text-transform:uppercase;letter-spacing:1px;color:var(--muted)}
+.tag,footer{position:absolute;left:26px;display:flex;gap:10px;align-items:center;color:var(--ink);opacity:.68}
+.tag{top:26px}.tag:before{content:'';width:7px;height:7px;background:var(--guide)}
+footer{bottom:29px;letter-spacing:0}
+.tools,.modes,.cap{border:1px solid var(--line);background:#121216}
+.tools,.modes{position:absolute;right:24px}
+.tools{bottom:22px}.modes{top:20px}
+.tools button,.modes button{border:0;background:none;padding:9px;min-width:36px;height:36px;font:13px var(--mono)}
+.tools button:hover,.modes button:hover,.modes button[aria-pressed=true],.cap button[aria-pressed=true]{background:#302840;color:#c7adff}
+aside{border-left:1px solid var(--line);padding:32px 28px}
+.row{justify-content:space-between;gap:10px}
+h1{font:600 34px/1 var(--display);letter-spacing:-1.4px;margin:0}
+#reset{padding:6px;border:0;background:transparent;color:var(--muted)}
+#reset:hover{color:white}
+.block{border-top:1px solid var(--line);margin-top:25px;padding-top:23px}
+small{display:block;margin-bottom:16px}
+.control+.control{margin-top:17px}
+input[type=number]{width:66px;text-align:center;font:13px var(--mono);padding:6px 2px;background:#1b1b22;border:1px solid #34343e;appearance:textfield}
+input::-webkit-inner-spin-button{appearance:none}
+input[type=range]{appearance:none;width:100%;height:20px;cursor:pointer;margin:6px 0 0;background:linear-gradient(to right,var(--accent) var(--pct),#34343e var(--pct)) center/100% 3px no-repeat}
+input[type=range]::-webkit-slider-thumb{appearance:none;background:#d3c1ff;width:13px;height:13px;border-radius:50%;box-shadow:0 0 0 3px #17131f}
+input[type=range]::-moz-range-thumb{background:#d3c1ff;width:13px;height:13px;border:none}
+.cap{margin-top:12px}
+.cap button{flex:1;border:0;background:none;color:#b1b0bd}
+.cap svg{width:23px}
+.switch{margin-top:15px;cursor:pointer}
+.switch input{appearance:none;width:32px;height:18px;border-radius:10px;margin:0;background:#41414d;position:relative;cursor:pointer}
+.switch input:checked{background:var(--accent)}
+.switch input:after{content:'';position:absolute;top:3px;left:3px;background:#101014;border-radius:50%;width:12px;height:12px}
+.switch input:checked:after{left:17px}
+@media(max-width:800px){main{display:block}header{height:60px;padding:0 16px}header span{display:none}section{min-height:360px;height:52dvh;position:sticky;top:0;z-index:2;border-bottom:1px solid var(--line)}aside{padding:20px;border:0}.tag,footer{left:12px;font-size:10px}.tag{top:20px}footer{bottom:20px}.tools,.modes{right:10px}.tools{bottom:10px}.modes{top:10px}.block{margin-top:18px;padding-top:15px}}
+@media(max-height:680px){section{position:relative}}
+</style>
+<body>
+<header><b class="brand">Builders OS</b><span>Estúdio tipográfico</span><button id="save"><svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M10 1v12m-5-5 5 5 5-5M2 13v5h16v-5"/></svg>Baixar SVG</button></header>
+<main>
+<section class="grid" id="canvas">
+<svg id="stage" aria-label="Prévia da letra S com guias geométricas"></svg>
+<div class="tag">Construção</div>
+<div class="modes"><button aria-label="Fundo escuro" title="Fundo escuro" aria-pressed="true">◐</button><button aria-label="Fundo claro" title="Fundo claro" aria-pressed="false">☀</button></div>
+<footer id="size"></footer>
+<div class="tools"><button id="minus" aria-label="Diminuir zoom">−</button><button id="zoom" title="Centralizar e ajustar">100%</button><button id="plus" aria-label="Aumentar zoom">+</button></div>
+</section>
+<aside>
+<div class="row"><h1>Letra S</h1><button id="reset"><svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M2 7a6 6 0 1 1 1 5M2 2v5h5"/></svg>Redefinir</button></div>
+<div class="block"><small>Geometria</small><div id="controls"></div></div>
+<div class="block">Terminações<div class="cap"><button aria-pressed="true"><svg height="10"><path fill="currentColor" d="M0 0h20v10H0z"/></svg>Retas</button><button aria-pressed="false"><svg height="10"><path fill="currentColor" d="M0 0h15a5 5 0 0 1 0 10H0z"/></svg>Redondas</button></div></div>
+<div class="block"><small>Visualização</small>
+<label class="row switch">Guias de construção<input type="checkbox" id="guides" checked></label>
+<label class="row switch">Linha central<input type="checkbox" id="spine"></label>
+<label class="row switch">Grade de pontos<input type="checkbox" id="dots" checked></label>
+</div></aside></main>
+<script>
+const $=id=>document.getElementById(id), space=$('canvas'), stage=$('stage')
+const fields=[['gx','Centros · eixo X',0,650,110],['gy','Centros · eixo Y',110,500,280],['t','Espessura do traço',12,190,110],['k','Inclinação central',0,65,17],['curve','Curvatura do topo e da base',0,100,60]]
+let v={},scale=1,dx=0,dy=0,round=false,light=false,drag,svg
+for(const [key,label,min,max,start] of fields){
+ const el=document.createElement('div')
+ el.className='control'
+ el.innerHTML='<div class="row"><label for="'+key+'">'+label+'</label><input type="number" aria-label="'+label+'" id="'+key+'Num"></div><input type="range" id="'+key+'">'
+ $('controls').append(el)
+ const bar=$(key),num=$(key+'Num')
+ bar.oninput=()=>{v[key]=+bar.value;update()}
+ num.oninput=()=>{if(num.value && num.validity.valid){v[key]=+num.value;update()}}
+ num.onchange=()=>{if(num.value)v[key]=+num.value;update()}
+ num.onkeydown=e=>{if(e.key==='Enter')num.blur()}
+}
+function update(){
+ for(const [key,label,min,max] of fields){
+ const lower=key==='gy'?Math.max(min,Math.ceil(v.t/.62)):min
+ const hi=key==='t'?Math.min(max,2*v.r-10,Math.floor(v.gy*.62)):max
+ v[key]=Math.min(hi,Math.max(lower,Math.round(v[key])))
+ const bar=$(key),num=$(key+'Num')
+ for(const input of [bar,num]){input.min=lower;input.max=hi;input.value=v[key]}
+ bar.style.setProperty('--pct',100*(v[key]-lower)/Math.max(1,hi-lower)+'%')
+ }
+ draw()
+}
+function draw(){
+ const {gx,gy,t,k,r}=v,a=gx/2,x=a+r,y=gy/2,top=y+r,w=gx+2*r+t,h=gy+2*r+t,b=h/2,c=w/2
+ const bend=k*y/100
+ // Mirrored cubic segments meet with horizontal tangents at the peaks
+ // and vertical tangents at the sides. Keep both axes and bounds fixed.
+ const amount=v.curve/100
+ const handleX=x*(.75-.31*amount)
+ const handleY=y+r*(.66-.16*amount)
+ const shape=[
+  `M${x} ${-y}`,
+  `C${x} ${-handleY} ${handleX} ${-top} 0 ${-top}`,
+  `S${-x} ${-handleY} ${-x} ${-y}`,
+  `C${-x} ${-.34*y} ${-.60*x} ${-bend} 0 0`,
+  `S${x} ${.34*y} ${x} ${y}`,
+  `C${x} ${handleY} ${handleX} ${top} 0 ${top}`,
+  `S${-x} ${handleY} ${-x} ${y}`
+ ].join(' ')
+ const glyph=color=>'<path d="'+shape+'" fill="none" stroke="'+color+'" stroke-width="'+t+'" stroke-linecap="'+(round?'round':'butt')+'"/>'
+ svg='<svg xmlns="http://www.w3.org/2000/svg" width="'+w+'" height="'+h+'" viewBox="'+[-c,-b,w,h].join(' ')+'">'+glyph(light?'#101014':'#faf9ff')+'</svg>'
+ const W=stage.clientWidth,H=stage.clientHeight
+ const fit=Math.min(W/970,H/1120)*scale,u=1/fit
+ let lines=''
+ function line(x1,y1,x2,y2){return '<path d="M'+x1+' '+y1+'L'+x2+' '+y2+'"/>'}
+ function text(x,y,s){return '<text x="'+x+'" y="'+y+'" text-anchor="middle" fill="var(--guide)" stroke="none" font-family="Geist Mono,monospace" font-size="'+Math.min(11*u,19)+'">'+s+'</text>'}
+ if($('guides').checked){
+ lines='<g fill="none" stroke="var(--axes)" stroke-width="'+u+'"><g opacity=".7" stroke-dasharray="'+4*u+' '+5*u+'">'
+ for(const xx of [-c,0,c])lines+=line(xx,-b-20,xx,b+20)
+ for(const yy of [-b,-y,0,y,b])lines+=line(-c-20,yy,c+20,yy)
+ lines+='</g><g stroke="var(--guide)">'
+ for(const yy of [-y,y])for(const xx of new Set([-a,a])){
+ lines+='<circle opacity=".5" cx="'+xx+'" cy="'+yy+'" r="'+r+'"/>'+line(xx-6,yy,xx+6,yy)+line(xx,yy-6,xx,yy+6)
+ }
+ lines+=line(-c,-b-38,c,-b-38)+line(-c,-b-44,-c,-b-32)+line(c,-b-44,c,-b-32)+text(0,-b-50,w)
+ lines+=line(c+34,-y,c+34,y)+line(c+28,-y,c+40,-y)+line(c+28,y,c+40,y)+text(c+64,6,'Y '+gy)
+ lines+=line(-a,b+36,a,b+36)+line(-a,b+30,-a,b+42)+line(a,b+30,a,b+42)+text(0,b+60,'X '+gx)
+ lines+='</g></g>'
+ }
+ stage.innerHTML='<g transform="translate('+(W/2+dx)+' '+(H/2+dy)+') scale('+fit+')">'+glyph('var(--ink)')+lines+($('spine').checked?'<path d="'+shape+'" stroke="#8654f5" stroke-width="'+1.6*u+'" fill="none"/>':'')+'</g>'
+ try{sessionStorage.setItem('s-axes',JSON.stringify({...v,round}))}catch{}
+ $('size').textContent=w+' × '+h+' px'
+ $('zoom').textContent=Math.round(100*scale)+'%'
+}
+function home(){scale=Math.min(1,970/(v.gx+2*v.r+v.t+190),1120/(v.gy+2*v.r+v.t+170));dx=dy=0;draw()}
+function choose(selector,on){document.querySelectorAll(selector+' button').forEach((el,i)=>el.setAttribute('aria-pressed',!!i===on))}
+document.querySelectorAll('.cap button').forEach((btn,i)=>btn.onclick=()=>{round=!!i;choose('.cap',round);draw()})
+document.querySelectorAll('.modes button').forEach((btn,i)=>btn.onclick=()=>{light=!!i;choose('.modes',light);space.classList.toggle('light',light);draw()})
+$('guides').onchange=$('spine').onchange=draw
+$('dots').onchange=()=>space.classList.toggle('grid',$('dots').checked)
+$('plus').onclick=()=>{scale=Math.min(3,scale+.25);draw()}
+$('minus').onclick=()=>{scale=Math.max(.5,scale-.25);draw()}
+$('zoom').onclick=home
+stage.onpointerdown=e=>{stage.setPointerCapture(e.pointerId);drag=[e.clientX-dx,e.clientY-dy]}
+stage.onpointermove=e=>{if(drag){dx=e.clientX-drag[0];dy=e.clientY-drag[1];draw()}}
+stage.onlostpointercapture=()=>drag=null
+$('save').onclick=()=>{const link=document.createElement('a');link.download='Builders-S.svg';link.href=URL.createObjectURL(new Blob([svg],{type:'image/svg+xml'}));link.click();setTimeout(()=>URL.revokeObjectURL(link.href),1000)}
+$('reset').onclick=()=>{v.r=140;for(const [key,,,,start] of fields)v[key]=start;round=false;choose('.cap',false);scale=1;dx=dy=0;update()}
+let previous
+try{previous=JSON.parse(sessionStorage.getItem('s-axes'))}catch{}
+v=previous||{r:154,gx:261,gy:308,t:120,k:8}
+if(v.w!==undefined){
+ v.r=(v.w-v.gx-v.t)/2
+ delete v.w
+}
+v.curve ??= 60
+round=!!v.round
+choose('.cap',round)
+update()
+new ResizeObserver(draw).observe(stage)
+</script>
+</body>
+</html>

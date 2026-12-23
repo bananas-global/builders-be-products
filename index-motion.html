@@ -1,0 +1,988 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BuildersOS — Home (motion concept)</title>
+<meta name="description" content="One intelligent ecosystem. A new generation of enterprise products designed to transform how companies build, operate and evolve.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Funnel+Display:wght@500;600;700;800&family=Funnel+Sans:ital,wght@0,400;0,500;0,600;1,400&family=Geist+Mono&display=swap">
+<style>
+/* The page is ruled by one unit, --u: a cell of the logo's grid.
+   24 cells wide (six 4 by 4 sheets) with a margin of 1.5 cells, the depth of the logo. 12 cells on small screens.
+   The canvases are sized so that a cell of the drawing is a cell of the page. */
+:root{
+  color-scheme:dark;
+  --cols:24;--u:min(calc(100vw/27),76px);
+  --ground:#151515;--ink:#fff;--soft:#b4b4b4;--dim:#8f8f8f;
+  --line:#383838;--lattice:#232323;--grid:#595959;
+  --display:'Funnel Display',system-ui,sans-serif;--sans:'Funnel Sans',system-ui,sans-serif;--mono:'Geist Mono',ui-monospace,monospace;
+  --hit:cubic-bezier(.16,1,.3,1);
+  /* fine lines at 45 degrees, the angle of the extrusion */
+  --chip:polygon(12.5% 0,100% 0,100% 87.5%,87.5% 100%,0 100%,0 12.5%);   /* cut at the two corners where the letters are cut by their extrusion */
+  --hatch:repeating-linear-gradient(135deg,#ffffff38 0 1px,#0000 1px 7px);
+}
+@supports(width:round(down,1.5px,1px)){:root{--u:round(down,min(100vw/27,76px),1px)}}
+/* level, rising, upright or falling, overlap */
+.fast{--lv:#7546E2;--rs:#7546E2;--own:#9662FE;--bt:#621FD5;--name:#9662FE}
+.context{--lv:#48E36A;--rs:#48E36A;--own:#45AD40;--bt:#2B880E;--name:#48E36A}
+.viz{--lv:#FFAA56;--rs:#FFAA56;--own:#F8E623;--bt:#DD5C3B;--name:#F8E623}
+.watch{--lv:#38CBD0;--rs:#38CBD0;--own:#61DFCA;--bt:#227C86;--name:#61DFCA}
+.arch{--lv:#EA3EA5;--rs:#E86EF3;--own:#E86EF3;--bt:#BA286F;--name:#E86EF3}
+.smart{--lv:#48C2FF;--rs:#48C2FF;--own:#5387F6;--bt:#252BA7;--name:#48C2FF}
+.glass{--lv:#ffffff57;--rs:#ffffff57;--own:#ffffff33;--bt:#ffffff2e}
+
+*{box-sizing:border-box;margin:0}
+html{scroll-behavior:smooth;scroll-padding-top:64px}
+body{background:var(--ground);color:var(--ink);font:400 16px/1.55 var(--sans);-webkit-font-smoothing:antialiased;overflow-x:clip}
+a{color:inherit;text-decoration:none}
+button,input,textarea{font:inherit;color:inherit;border-radius:0}
+button{background:none;border:0;padding:0;cursor:pointer;text-align:inherit}
+svg,canvas{display:block}
+:focus-visible{outline:2px solid #FBCA00;outline-offset:3px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+h1,h2,h3{font-family:var(--display);text-wrap:balance}
+h2{font-weight:600;font-size:calc(var(--u)*1.5);line-height:1;letter-spacing:-.045em}
+em{color:var(--dim)}
+.mono{font:400 12px/1.6 var(--mono);letter-spacing:.03em;text-transform:uppercase;color:var(--soft)}
+.mono b{font-weight:400;color:var(--ink)}
+p{color:var(--soft);text-wrap:pretty}
+
+/* sheet: a row of the page. Lines are inset shadows, so they take no room and stay on the grid */
+.w{position:relative;width:calc(var(--u)*var(--cols));margin-inline:auto;box-shadow:inset 1px 0 var(--line),1px 0 var(--line)}
+.cell{box-shadow:inset 1px 1px var(--line)}
+.lattice{background:linear-gradient(var(--lattice) 1px,#0000 1px) 0 0/var(--u) var(--u),linear-gradient(90deg,var(--lattice) 1px,#0000 1px) 0 0/var(--u) var(--u)}
+.rule{border-top:1px solid var(--line)}
+.label{display:flex;justify-content:space-between;align-items:center;min-height:var(--u);padding-inline:var(--u);box-shadow:inset 0 -1px var(--line)}
+.head{display:grid;grid-template-columns:16fr 8fr;align-items:end;padding-block:calc(var(--u)*1.5)}
+.head h2{padding-left:var(--u);max-width:11em}.head h2:only-child{grid-column:1/-1;max-width:13em}
+.head p{padding-right:var(--u);font-size:17px}
+.gap{height:calc(var(--u)*1.5)}
+
+/* product name, as in the lockup */
+.be{font:700 1em/1 var(--display);letter-spacing:-.04em;white-space:nowrap;color:#fff}
+.be sup{font-size:.62em;line-height:0;vertical-align:.42em}
+.be span{color:var(--name)}
+.fig{overflow:visible;flex:none}
+:is(.lv,.rs,.own,.bt){transition:fill .42s var(--hit)}
+.lv{fill:var(--lv)}.rs{fill:var(--rs)}.own{fill:var(--own)}.bt{fill:var(--bt)}
+
+/* a button is a square with two walls along 45 degrees */
+/* the link stays put and takes the mouse; its face, the span, is pressed back along the walls on hover */
+.btn{--rest:9px;--d:var(--rest);display:inline-block;font-weight:600;font-size:15px;line-height:20px;white-space:nowrap;text-align:center}
+.btn>span{position:relative;display:block;padding:16px 24px;transform:translate(calc(var(--rest) - var(--d)),calc(var(--d) - var(--rest)));transition:transform .3s var(--hit);box-shadow:inset 0 0 0 1px #ffffffb3;background:var(--hatch),var(--ground)}
+.btn>span:before,.btn>span:after{content:'';position:absolute;transition:height .3s var(--hit),width .3s var(--hit);pointer-events:none}
+.btn>span:before{left:0;right:0;bottom:100%;height:var(--d);transform:skewX(-45deg);transform-origin:0 100%;background:var(--top,#8a8a8a)}
+.btn>span:after{top:0;bottom:0;left:100%;width:var(--d);transform:skewY(-45deg);transform-origin:0 0;background:var(--side,#5c5c5c)}
+.btn:hover{--d:3px}.btn:active{--d:0px}
+.btn.full>span{background:#fff;color:#151515;box-shadow:none;--top:#48C2FF;--side:#E86EF3}
+.btn.small{--rest:7px;font-size:14.5px}.btn.small>span{padding:9px 16px}
+
+/* header */
+header{position:sticky;top:0;z-index:20;background:var(--ground);border-bottom:1px solid var(--line)}
+.bar{display:flex;align-items:center;gap:30px;height:64px;padding-inline:var(--u);font-size:14.5px;color:var(--soft)}
+.bar .logo{font:700 19px var(--display);letter-spacing:-.03em;color:#fff;margin-right:8px}
+.bar a:hover,.bar button:hover,footer a:hover{color:#fff}
+.bar button{display:flex;align-items:center;gap:7px;height:44px}
+.bar button svg{transition:rotate .25s}.bar [aria-expanded=true]{color:#fff}.bar [aria-expanded=true] svg{rotate:180deg}
+.bar #explore{margin-left:auto}
+#menu{position:absolute;inset:100% 0 auto;background:var(--ground);border-block:1px solid var(--line)}
+#menu .w{display:grid;grid-template-columns:repeat(3,1fr)}
+#menu .w>div{padding-bottom:20px}
+#menu .mono{padding:18px var(--u) 12px}
+#menu a{display:flex;gap:18px;align-items:center;padding:14px var(--u)}
+#menu a:hover{background:#1f1f1f}
+#menu a small{display:block;font-size:14px;line-height:1.4;color:var(--soft);margin-top:6px}
+#menu .be{font-size:21px}
+
+/* hero: 12 rows. The headline and the figure share a baseline on row 7 */
+.hero{height:calc(var(--u)*12);overflow:clip}
+.hero .copy{position:relative;z-index:1;width:calc(var(--u)*12);height:100%;padding:calc(var(--u)*2.236) 0 0 var(--u)}
+.hero h1{font-size:calc(var(--u)*2.7);line-height:calc(var(--u)*2.5);letter-spacing:-.045em;font-weight:800;margin-left:-.04em}
+/* outline and hatch, like the second button. The side padding keeps the stroke of the first and last letters inside the clipped background */
+.hero h1 .line{--w:clamp(1.25px,calc(var(--u)*.028),2px);display:inline-block;padding-inline:.06em;margin-inline:-.06em;letter-spacing:-.02em;color:transparent;-webkit-text-stroke:var(--w) #b9b9b9;background:var(--hatch);-webkit-background-clip:text;background-clip:text}
+.hero p{font-size:clamp(17px,calc(var(--u)*.37),25px);line-height:1.45;max-width:27em;margin-block:calc(var(--u)*.5) calc(var(--u)*.8)}
+.btns{display:flex;gap:24px;flex-wrap:wrap}
+.film{position:absolute;width:calc(var(--u)*13.784);height:calc(var(--u)*13.784)}
+/* three quarters of a cell, so a side of the O is 3 cells of the page. It stands on column 13 and on row 7, the baseline of "Builders" */
+.hero .film{--k:.75;width:calc(var(--u)*13.784*var(--k));height:calc(var(--u)*13.784*var(--k));left:calc(var(--u)*(13 - 1.149*var(--k)));top:calc(var(--u)*(7 - 10.912*var(--k)))}
+.hero .film{overflow:visible;pointer-events:none}
+.hero .again{position:absolute;right:0;bottom:0;height:var(--u);padding-inline:20px;opacity:0;visibility:hidden;transition:opacity .4s}
+.hero .again.on{opacity:1;visibility:visible}.again:hover{color:#fff}
+
+.six{display:grid;grid-template-columns:repeat(6,1fr)}
+.strip a{display:flex;align-items:center;justify-content:center;gap:14px;height:calc(var(--u)*2);font-size:clamp(19px,calc(var(--u)*.42),30px);transition:background .2s}
+.strip a:hover{background:#1f1f1f}
+.strip .fig{width:1.7em}
+
+/* manifesto */
+.two{display:grid;grid-template-columns:1fr 1fr;padding:0 0 calc(var(--u)*1.5) calc(var(--u)*4);font-size:clamp(20px,calc(var(--u)*.52),36px);line-height:1.3;letter-spacing:-.02em}
+.two p{color:var(--dim);padding-right:var(--u)}
+.two strong{font-weight:400;color:#fff}
+.three{display:grid;grid-template-columns:repeat(3,1fr)}
+.stage{position:relative;height:calc(var(--u)*8);overflow:clip}
+.stage canvas{position:absolute;left:0;top:calc(var(--u)*.5);width:calc(var(--u)*7.5);height:calc(var(--u)*7.5)}
+.three .text{padding:calc(var(--u)*.5) var(--u) var(--u)}
+.three h3{font-size:clamp(26px,calc(var(--u)*.6),42px);line-height:1.15;font-weight:600;letter-spacing:-.03em;margin-bottom:10px}
+
+/* products */
+.family{display:grid;grid-template-columns:8fr 16fr}
+.tabs{display:grid;grid-template-rows:repeat(6,calc(var(--u)*2))}
+.tabs button{position:relative;display:flex;align-items:center;gap:20px;padding-inline:var(--u);font-size:clamp(22px,calc(var(--u)*.5),34px)}
+.tabs .fig{width:1.8em}
+.tabs .mono{margin-left:auto}
+.tabs [aria-selected=false] .be,.tabs [aria-selected=false] .be span{color:var(--dim)}
+.tabs button:hover{background:#1f1f1f}
+/* the selected tab is a block that comes forward: its back stays in the cell of the grid, the face moves out to the left and down, and the two walls fill the space between */
+@property --out{syntax:'<length>';inherits:true;initial-value:0px}
+.tabs button{--out:0px;transform:translate(calc(var(--out)*-1),var(--out));transition:--out .35s var(--hit)}
+.tabs [aria-selected=true]{--out:calc(var(--u)*.3);background:#1f1f1f;box-shadow:none;z-index:3}
+.tabs button:before,.tabs button:after{content:'';position:absolute;pointer-events:none}
+.tabs button:before{left:0;right:0;bottom:100%;height:var(--out);background:var(--lv);transform:skewX(-45deg);transform-origin:0 100%}
+.tabs button:after{left:100%;top:0;bottom:0;width:var(--out);background:var(--bt);transform:skewY(-45deg);transform-origin:0 0}
+@property --glow{syntax:'<color>';inherits:true;initial-value:#0000}
+.panel{--glow:color-mix(in srgb,var(--own) 34%,#0000);position:relative;min-height:calc(var(--u)*12);padding:var(--u);display:flex;flex-direction:column;overflow:clip;transition:--glow .6s}
+.panel:before{content:'';position:absolute;inset:0;pointer-events:none;background:radial-gradient(circle at 78% 28%,var(--glow),#0000 62%)}
+.panel>*{position:relative}
+/* the lockup: the letter is built at --k of its size, cropped from the film, and the name stands on its base line */
+.lock{display:flex;align-items:baseline;gap:calc(var(--u)*.45);margin-block:calc(var(--u)*.5) calc(var(--u)*.7)}
+.mark{--k:.4;position:relative;flex:none;width:calc(var(--u)*5.5*var(--k));height:calc(var(--u)*5.5*var(--k));clip-path:inset(-6px)}
+.mark .film{width:calc(var(--u)*13.784*var(--k));height:calc(var(--u)*13.784*var(--k));left:calc(var(--u)*-4.141*var(--k));top:calc(var(--u)*-3.319*var(--k))}
+.lock .be{font-size:calc(var(--u)*1.6);line-height:.8;letter-spacing:-.05em}
+.info{flex:1;display:flex;flex-direction:column;align-items:flex-start;gap:16px}
+.info p{max-width:38em;font-size:17px}
+.panel h3{font-size:clamp(24px,calc(var(--u)*.55),40px);line-height:1.12;letter-spacing:-.03em;font-weight:600}
+.tags{display:flex;flex-wrap:wrap;gap:8px;list-style:none;padding:0;margin-top:6px}
+.tags li{padding:6px 10px;font-size:11px;box-shadow:inset 0 0 0 1px #ffffff2e;color:color-mix(in srgb,#fff 70%,var(--name))}
+.panel .btn{margin-top:auto}
+.panel .btn>span{background:var(--name);color:#151515;box-shadow:none;--top:var(--lv);--side:var(--bt)}
+
+/* ecosystem: six chips round the shared foundation. Color belongs to the logos and to the light that circles the center */
+.eco{display:grid;grid-template-columns:13fr 11fr}
+.map{position:relative;--e:var(--u);--h:4;min-height:calc(var(--e)*15);width:calc(var(--e)*13)}   /* --h: cells of the center chip; the products take 3 */
+.map>*{position:absolute}
+.node,.hub{width:calc(var(--e)*3 + 1px);height:calc(var(--e)*3 + 1px);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:calc(var(--e)*.24);isolation:isolate}
+/* a chip: the background is the edge, :before the face, one pixel in */
+.node{--edge:#4a4a4a;background:var(--edge);clip-path:var(--chip);font-size:calc(var(--e)*.4);transition:opacity .3s,background .2s}
+.node:before,.hub:before{content:'';position:absolute;inset:1px;z-index:-1;background:var(--ground);clip-path:inherit}
+.node .fig{width:calc(var(--e)*1.2)}
+.node .be span{color:#fff}
+.node:hover,.node[aria-pressed=true]{--edge:var(--name)}
+.node[aria-pressed=true]:before{inset:2px}.node[aria-pressed=true] .be span{color:var(--name)}
+.node:focus-visible{--edge:#FBCA00}.node:focus-visible:before{inset:3px}
+.node.off{opacity:.25}
+@property --turn{syntax:'<angle>';inherits:false;initial-value:0deg}
+@keyframes turn{to{--turn:360deg}}
+.hub,.glow{left:calc(var(--e)*(6.5 - var(--h)/2));top:calc(var(--e)*(7.5 - var(--h)/2));width:calc(var(--e)*var(--h) + 1px);height:calc(var(--e)*var(--h) + 1px)}
+.hub{clip-path:var(--chip);font:700 calc(var(--e)*var(--h)*.155)/1 var(--display);letter-spacing:-.04em;gap:calc(var(--e)*var(--h)*.0625)}
+/* light from above: the face goes from grey to almost black, and the hatch fades with it */
+.hub:before{inset:2px;background:linear-gradient(#0000,#0e0e0e99),repeating-linear-gradient(135deg,#ffffff17 0 1px,#0000 1px 7px),linear-gradient(#343434,#1b1b1b 55%,#101010)}
+.glow{pointer-events:none;filter:blur(7px);opacity:.75}
+.glow.far{filter:blur(28px);opacity:.4}
+.glow:before{content:'';position:absolute;inset:0;clip-path:var(--chip)}
+.hub,.glow:before{background:conic-gradient(from var(--turn),#050507 0deg 38deg,#65e9ff 79deg,#a48aff 135deg,#ff89d6 185deg,#ffd49b 230deg,#72ffdb 270deg,#050507 312deg 360deg);animation:turn 6s linear infinite}
+.hub svg{width:calc(var(--e)*var(--h)*.72)}
+.map .legend{left:calc(var(--e)*3);width:calc(var(--e)*7);transform:translateY(-50%);text-align:center;font-size:max(9px,calc(var(--e)*.215));line-height:1.9}
+.side{display:flex;flex-direction:column}
+.filters{display:grid;grid-template-columns:repeat(4,1fr);height:var(--u)}
+.filters button{text-align:center}
+.filters button:hover{color:#fff}.filters [aria-pressed=true]{background:#fff;color:#151515}
+.terr{padding:calc(var(--u)*.4) var(--u);min-height:calc(var(--u)*2.5);transition:opacity .3s}
+.terr.off{opacity:.3}
+.terr p{margin-top:6px}
+.picked{flex:1;padding:calc(var(--u)*.6) var(--u);display:flex;flex-direction:column;gap:12px}
+.picked .be{font-size:32px}.picked .row{display:flex;align-items:center;gap:16px}.picked .fig{width:46px}
+.picked a{font-weight:600;color:var(--name)}.picked a:hover{text-decoration:underline;text-underline-offset:4px}
+.note{padding:20px var(--u);font-size:11px}
+
+/* solutions, in cells: 9, 6, 5, 4 */
+.row4{display:grid;grid-template-columns:7fr 6.5fr 6.5fr 4fr;column-gap:0}
+.row4>*{padding:calc(var(--u)*.5) calc(var(--u)*.5) calc(var(--u)*.5) 0}
+.row4>:first-child{padding-left:var(--u)}
+.row4.top>*{padding-block:12px}
+.row4 h3{font-size:22px;line-height:1.2;letter-spacing:-.03em;font-weight:600}
+.row4 .now{color:var(--ink)}
+.row4 .with{display:flex;gap:14px;align-items:flex-start;flex-direction:column;font-size:19px}
+.row4 .with a{display:flex;align-items:center;gap:10px}
+.row4 .with .fig{width:28px}
+.sol:hover{background:#1b1b1b}
+
+/* principles */
+.four{display:grid;grid-template-columns:repeat(4,1fr)}
+.four>div{padding:var(--u) calc(var(--u)*.75) var(--u) var(--u);min-height:calc(var(--u)*7)}
+.four .fig{width:calc(var(--u)*2.0625);margin-bottom:calc(var(--u)*.75)}
+.four h3{font-size:clamp(21px,calc(var(--u)*.46),32px);letter-spacing:-.03em;font-weight:600;line-height:1.2;margin-bottom:8px}
+.four>div:hover .fig{--lv:#fff;--rs:#48C2FF;--own:#E86EF3}
+.four .last{display:flex;align-items:flex-end}
+
+.uni a{position:relative;height:calc(var(--u)*7);padding:calc(var(--u)*.5);display:flex;flex-direction:column;transition:background .25s,color .25s}
+.uni .fig{width:calc(var(--u)*2.75);margin-block:auto}
+.uni .be{font-size:clamp(20px,calc(var(--u)*.47),32px)}
+.uni p{font-size:14px;line-height:1.4;margin-top:10px;min-height:2.8em}
+.uni a:hover{background:var(--bt)}
+.uni a:hover :is(p,.mono,.be span){color:#fff}
+.uni a:hover .fig{--bt:#151515}
+
+/* contact */
+.contact{display:grid;grid-template-columns:1fr 1fr}
+.contact .lead{padding:calc(var(--u)*1.5) var(--u);display:flex;flex-direction:column;gap:20px}
+.contact .lead p{font-size:18px;max-width:26em}
+form{display:grid;grid-template-columns:1fr 1fr;align-content:start}
+form label{padding:14px 20px 0;font-size:14px;color:var(--soft);height:calc(var(--u)*2);display:flex;flex-direction:column}
+form label:focus-within{background:#1f1f1f;box-shadow:inset 0 0 0 2px #fff}
+form label.wide,form .send{grid-column:1/-1}
+form label.tall{height:calc(var(--u)*4)}
+form :is(input,textarea){flex:1;width:100%;background:none;border:0;outline:0;color:#fff;font-size:18px;resize:none;padding:4px 0}
+form .send{padding:calc(var(--u)*.75) 20px}
+.done{align-self:center;padding:var(--u)}
+.done h3{font-size:30px;letter-spacing:-.03em}
+.foot{display:grid;grid-template-columns:12fr 4fr 4fr 4fr}
+.foot>div{padding:var(--u) calc(var(--u)*.5) var(--u) 0;display:flex;flex-direction:column;align-items:flex-start;gap:10px;font-size:15px;color:var(--soft)}
+.foot>div:first-child{padding-left:var(--u);gap:24px}
+.foot svg{width:calc(var(--u)*2)}
+.end{display:flex;justify-content:space-between;gap:16px;padding:20px var(--u);font-size:14px;color:var(--soft)}
+[hidden]{display:none!important}
+
+@media(max-width:1240px) and (min-width:1001px){
+  .info{gap:12px}.info p{font-size:16px}.info .btn{margin-top:14px}
+  .tabs{grid-template-rows:repeat(6,minmax(calc(var(--u)*2),1fr))}
+  .hero .btns{gap:18px}.hero .btn>span{padding-inline:18px}
+  .tabs .mono{display:none}.hero{height:calc(var(--u)*13)}.uni a{height:calc(var(--u)*9)}
+  .row4{grid-template-columns:7fr 6fr 6fr 5fr}
+}
+@media(max-width:1000px){
+  :root{--cols:12;--u:calc(100vw/13.5)}
+  @supports(width:round(down,1.5px,1px)){:root{--u:round(down,100vw/13.5,1px)}}
+  .bar{gap:18px;padding-inline:16px}.bar .m{display:none}.bar .btn>span{padding-inline:12px}
+  #menu{max-height:calc(100dvh - 64px);overflow:auto}
+  #menu .w{grid-template-columns:1fr}#menu .mono,#menu a{padding-inline:16px}
+  .label{padding-inline:20px;min-height:44px;font-size:11px;letter-spacing:0;gap:12px;white-space:nowrap}
+  h2{font-size:clamp(38px,calc(var(--u)*1.42),72px)}
+  .head{grid-template-columns:1fr;gap:20px;padding:44px 20px}.head h2,.head p{padding:0}
+  .gap{height:calc(var(--u)*1.5)}
+  /* the figure keeps the full 12 cells */
+  .hero{height:auto}
+  .hero .copy{width:100%;height:auto;padding:40px 20px 36px}
+  .hero h1{font-size:calc(var(--u)*2.75);line-height:.95}
+  .hero p{margin-block:20px 34px;font-size:18px}
+  .hero .pad{height:calc(var(--u)*11);box-shadow:inset 0 1px var(--line)}
+  .hero .film{--k:1;left:calc(var(--u)*-1.149);top:auto;bottom:calc(var(--u)*-1.872)}
+  .hero .again{height:44px;bottom:calc(var(--u)*11 - 44px)}
+  .six{grid-template-columns:repeat(3,1fr)}
+  .strip a{height:calc(var(--u)*3);flex-direction:column;gap:10px;font-size:clamp(16px,calc(var(--u)*.6),26px)}
+  .two{grid-template-columns:1fr;gap:20px;padding:0 20px 44px;font-size:22px}.two p{padding:0}
+  .three{grid-template-columns:1fr}.stage canvas{left:calc(var(--u)*2)}.three .text{padding:20px 20px 36px}
+  .family,.eco,.contact{grid-template-columns:1fr}
+  .tabs{grid-template:repeat(2,calc(var(--u)*3)) / repeat(3,1fr)}
+  .tabs button{flex-direction:column;justify-content:center;gap:9px;padding:0;font-size:clamp(16px,calc(var(--u)*.6),26px)}
+  .tabs .mono{display:none}.tabs [aria-selected=true]{--out:8px}
+  .panel{min-height:0;padding:28px 20px 36px}.mark{--k:.5}.lock{gap:14px;margin-block:26px 28px}.lock .be{font-size:calc(var(--u)*1.5)}
+  .panel .btn{margin-top:22px}
+  .map{--e:calc(var(--u)*12/13)}.node{font-size:calc(var(--e)*.5)}.node .fig{width:calc(var(--e)*1.4)}
+  .map .legend{font-size:clamp(8px,calc(var(--e)*.36),13px);line-height:1.6;letter-spacing:0}
+  .filters{height:48px}.terr,.picked,.note{padding-inline:20px}.terr{min-height:0;padding-block:18px}.picked{padding-block:28px}
+  .row4{grid-template-columns:1fr;padding:26px 20px;gap:10px}.row4>*,.row4>:first-child{padding:0}.row4.top{display:none}
+  .row4 .with{flex-direction:row;margin-top:8px;gap:22px;flex-wrap:wrap}.row4 h3{font-size:24px}
+  .four{grid-template-columns:repeat(2,minmax(0,1fr))}.four>div{padding:24px 10px 24px 20px;min-height:0}.four h3{font-size:clamp(19px,calc(var(--u)*.46),30px)}.four .fig{width:calc(var(--u)*2.75);margin-bottom:22px}
+  .four p{font-size:15px}
+  .uni{grid-template-columns:1fr 1fr}.uni a{height:calc(var(--u)*9);min-height:270px;padding:18px}
+  .contact .lead{padding:44px 20px}form label{height:76px}form label.tall{height:150px}form .send{padding-block:32px}
+  .foot{grid-template-columns:repeat(3,1fr)}.foot>div{padding:28px 0 28px 20px}.foot>div:first-child{grid-column:1/-1;padding-left:20px}
+  .end{flex-direction:column;padding-inline:20px;gap:6px}
+}
+@media(max-width:600px){#explore{display:none}.btns{flex-direction:column;align-items:stretch;gap:20px;padding-right:14px}.btns .btn{text-align:center}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="f-watch" viewBox="0 0 550 550" overflow="visible"><path class="own" d="M0 150L100 550L250 400L150 0Z"/><path class="rs" d="M250 400L350 0L200 150L100 550Z"/><path class="own" d="M200 150L300 550L450 400L350 0Z"/><path class="rs" d="M450 400L550 0L400 150L300 550Z"/><path class="bt" d="M250 400L193.75 175L100 550Z"/><path class="bt" d="M200 150L256.25 375L350 0Z"/><path class="bt" d="M450 400L393.75 175L300 550Z"/></symbol><symbol id="f-fast" viewBox="0 0 550 550" overflow="visible"><path class="lv" d="M550 0L150 0L0 150L400 150Z"/><path class="own" d="M0 150L0 550L150 400L150 0Z"/><path class="lv" d="M0 350L300 350L450 200L150 200Z"/><path class="bt" d="M0 150L150 150L150 0Z"/><path class="bt" d="M0 350L150 350L150 200Z"/></symbol><symbol id="f-context" viewBox="0 0 550 550" overflow="visible"><path class="lv" d="M550 0L150 0L0 150L400 150Z"/><path class="own" d="M0 150L0 550L150 400L150 0Z"/><path class="lv" d="M0 550L400 550L550 400L150 400Z"/><path class="bt" d="M0 150L150 150L150 0Z"/></symbol><symbol id="f-viz" viewBox="0 0 550 550" overflow="visible"><path class="own" d="M0 150L200 550L350 400L150 0Z"/><path class="rs" d="M350 400L550 0L400 150L200 550Z"/><path class="bt" d="M350 400L312.5 325L200 550Z"/></symbol><symbol id="f-arch" viewBox="0 0 550 550" overflow="visible"><path class="own" d="M150 400L350 0L200 150L0 550Z"/><path class="own" d="M200 150L400 550L550 400L350 0Z"/><path class="lv" d="M50 450L350 450L500 300L200 300Z"/><path class="bt" d="M200 150L237.5 225L350 0Z"/><path class="bt" d="M50 450L100 450L150 400L200 300Z"/><path class="bt" d="M350 450L500 300L275 300Z"/></symbol><symbol id="f-smart" viewBox="0 0 550 550" overflow="visible"><path class="lv" d="M550 0L150 0L0 150L400 150Z"/><path class="own" d="M0 150L0 350L150 200L150 0Z"/><path class="lv" d="M0 350L400 350L550 200L150 200Z"/><path class="own" d="M400 350L400 550L550 400L550 200Z"/><path class="lv" d="M550 400L150 400L0 550L400 550Z"/><path class="bt" d="M0 150L150 150L150 0Z"/><path class="bt" d="M550 400L400 400L400 550Z"/></symbol><symbol id="f-os" viewBox="0 0 1148.75 550"><path fill="#FFFFFF" stroke="#FFFFFF" stroke-width=".6" stroke-linejoin="round" d="M0 150L400 150L550 0L150 0Z"/><path fill="#FFFFFF" stroke="#FFFFFF" stroke-width=".6" stroke-linejoin="round" d="M0 550L400 550L550 400L150 400Z"/><path fill="#A9A9A9" stroke="#A9A9A9" stroke-width=".6" stroke-linejoin="round" d="M0 550L150 400L150 0L0 150Z"/><path fill="#A9A9A9" stroke="#A9A9A9" stroke-width=".6" stroke-linejoin="round" d="M400 550L550 400L550 0L400 150Z"/><path fill="#6B6B6B" stroke="#6B6B6B" stroke-width=".6" stroke-linejoin="round" d="M0 150L150 150L150 0Z"/><path fill="#6B6B6B" stroke="#6B6B6B" stroke-width=".6" stroke-linejoin="round" d="M400 550L400 400L550 400Z"/><path fill="#FFFFFF" stroke="#FFFFFF" stroke-width=".6" stroke-linejoin="round" d="M1148.75 0L748.75 0L598.75 150L998.75 150Z"/><path fill="#A9A9A9" stroke="#A9A9A9" stroke-width=".6" stroke-linejoin="round" d="M598.75 150L598.75 350L748.75 200L748.75 0Z"/><path fill="#FFFFFF" stroke="#FFFFFF" stroke-width=".6" stroke-linejoin="round" d="M598.75 350L998.75 350L1148.75 200L748.75 200Z"/><path fill="#A9A9A9" stroke="#A9A9A9" stroke-width=".6" stroke-linejoin="round" d="M998.75 350L998.75 550L1148.75 400L1148.75 200Z"/><path fill="#FFFFFF" stroke="#FFFFFF" stroke-width=".6" stroke-linejoin="round" d="M1148.75 400L748.75 400L598.75 550L998.75 550Z"/><path fill="#6B6B6B" stroke="#6B6B6B" stroke-width=".6" stroke-linejoin="round" d="M598.75 150L748.75 150L748.75 0Z"/><path fill="#6B6B6B" stroke="#6B6B6B" stroke-width=".6" stroke-linejoin="round" d="M1148.75 400L998.75 400L998.75 550Z"/></symbol></svg>
+
+<header>
+  <div class="w bar">
+    <a class="logo" href="#top" aria-label="Builders OS home">Builders OS</a>
+    <button type="button" id="open" aria-expanded="false" aria-controls="menu">Products<svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M1 3l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></button>
+    <a class="m" href="#solutions">Solutions</a><a class="m" href="#ecosystem">Ecosystem</a><a class="m" href="#manifesto">About</a><a class="m" href="#contact">Contact</a>
+    <a class="btn full small" id="explore" href="#family"><span>Explore BuildersOS</span></a>
+  </div>
+  <div id="menu" hidden><div class="w"></div></div>
+</header>
+
+<main id="top">
+  <section class="w lattice hero">
+    <div class="copy">
+      <h1><span class="line">Be More</span><br>Builders</h1>
+      <p>One intelligent ecosystem. A new generation of enterprise products designed to transform how companies build, operate and evolve.</p>
+      <div class="btns"><a class="btn full" href="#family"><span>Explore our products</span></a><a class="btn" href="#ecosystem"><span>Discover the ecosystem</span></a></div>
+    </div>
+    <div class="pad"></div>
+    <svg class="film" id="os" viewBox="-1.1483 -10.9115 13.7842 13.7842" role="img" aria-label="OS"></svg>
+    <button type="button" class="again mono">Replay</button>
+  </section>
+  <div class="rule"><nav class="w six strip" aria-label="Products"></nav></div>
+
+  <section id="manifesto" class="rule">
+    <div class="w">
+      <div class="label mono"><b>Manifesto</b><span>Build / Enable / Operate</span></div>
+      <div class="head"><h2>The future belongs to <em>intelligent</em> enterprises.</h2></div>
+      <div class="two">
+        <p>Adopting technology is no longer an advantage. <strong>Everyone has access to the same models, the same clouds, the same tools.</strong></p>
+        <p>The difference will be made by enterprises that turn intelligence into <strong><i>capability</i></strong> — <strong>something that builds, operates and evolves with them.</strong></p>
+      </div>
+      <!-- one construction in three states: line, wall, color -->
+      <div class="three">
+        <div class="cell"><div class="stage lattice"><canvas data-from=".9" data-to="4.45" role="img" aria-label="A square traced on the grid"></canvas></div><div class="text cell"><h3>Build</h3><p>Engineering and architecture that learn from everything your company already knows.</p></div></div>
+        <div class="cell"><div class="stage lattice"><canvas data-from="3.65" data-to="5.45" role="img" aria-label="The square extruded into translucent walls"></canvas></div><div class="text cell"><h3>Enable</h3><p>Context and control as shared foundations — not afterthoughts bolted on later.</p></div></div>
+        <div class="cell"><div class="stage lattice"><canvas data-from="4.6" data-to="7" role="img" aria-label="The walls in full color"></canvas></div><div class="text cell"><h3>Operate</h3><p>The physical and digital world, turned into decisions and action.</p></div></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="family" class="rule">
+    <div class="w">
+      <div class="gap"></div>
+      <div class="label mono cell"><b>The ecosystem</b><span>06 products</span></div>
+      <div class="head"><h2>Six Products.<br>One Ecosystem.</h2><p>Each product is a specialist with its own universe. Each one is a letter drawn on the same grid. Together they complete BuildersOS.</p></div>
+      <div class="family">
+        <div class="tabs" role="tablist" aria-label="Products" aria-orientation="vertical"></div>
+        <div class="panel lattice cell" role="tabpanel" id="panel" tabindex="0"><div class="mono cat"></div><div class="lock"><div class="mark"><canvas class="film" id="letter" aria-hidden="true"></canvas></div><span class="name"></span></div><div class="info"></div></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="ecosystem" class="rule">
+    <div class="w">
+      <div class="gap"></div>
+      <div class="label mono cell"><b>Connected intelligence</b><span>Shared foundation</span></div>
+      <div class="head"><h2>Powerful alone. <em>Stronger</em> together.</h2><p>Specialized products designed around one shared foundation of intelligence, context and control.</p></div>
+      <div class="eco">
+        <div class="map lattice"></div>
+        <div class="side"><div class="filters" role="group" aria-label="Filter by territory"></div><div class="terrs"></div><div class="picked cell" aria-live="polite"></div>
+        <p class="mono note cell">Strategic vision. Connections illustrate how the suite is designed to evolve — they do not represent integrations available today.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="solutions" class="rule">
+    <div class="w">
+      <div class="gap"></div>
+      <div class="label mono cell"><b>Enterprise solutions</b><span>08 domains</span></div>
+      <div class="head"><h2>Intelligence for <span style="white-space:nowrap">real-world</span> challenges.</h2><p>Start from the problem, not the feature list. Each challenge maps to the products designed for it.</p></div>
+      <div id="table"><div class="row4 top cell mono"><span>Domain</span><span>The challenge</span><span>What becomes possible</span><span>Explored with</span></div></div>
+    </div>
+  </section>
+
+  <section id="enterprise" class="rule">
+    <div class="w">
+      <div class="gap"></div>
+      <div class="label mono cell"><b>Enterprise by design</b><span>07 principles</span></div>
+      <div class="head"><h2>Built for enterprise. Designed for <em>what’s next.</em></h2></div>
+      <div class="four"></div>
+    </div>
+  </section>
+
+  <div class="rule"><div class="w six uni"></div></div>
+
+  <section id="contact" class="rule">
+    <div class="w contact">
+      <div class="lead"><h2>Talk to a specialist.</h2><p>Tell us where your enterprise wants to go. We’ll show you which part of BuildersOS gets you there.</p></div>
+      <form>
+        <label class="cell">Name<input type="text" autocomplete="name"></label>
+        <label class="cell">Company<input type="text" autocomplete="organization"></label>
+        <label class="cell wide">Work email<input type="email" autocomplete="email"></label>
+        <label class="cell wide tall">What do you want to build?<textarea></textarea></label>
+        <div class="send cell"><button class="btn full"><span>Talk to a specialist</span></button></div>
+      </form>
+      <div class="done" role="status" hidden><h3>Thanks — we’ll be in touch.</h3><p>Prototype: no data is sent or stored.</p></div>
+    </div>
+  </section>
+</main>
+
+<footer class="rule">
+  <div class="w foot">
+    <div><svg viewBox="0 0 4 4" fill="#FBCA00" role="img" aria-label="Platform Builders"><path d="M0 0h1v1H0zM2 0h2v2H3V1H2zM0 2h1v1h1v1H0zM3 3h1v1H3z"/></svg><span>Enterprise Intelligence Suite.<br>Be more. Build beyond.</span></div>
+    <div id="fp"><span class="mono">Products</span></div>
+    <div><span class="mono">Solutions</span><a href="#solutions">By challenge</a><a href="#ecosystem">Ecosystem</a><a href="#enterprise">Enterprise by design</a></div>
+    <div><span class="mono">Company</span><a href="#manifesto">About</a><a href="#contact">Contact</a><a href="#top">LinkedIn</a><a href="#top">Privacy</a></div>
+  </div>
+  <div class="rule"><div class="w end"><span>By Platform Builders</span><span>© 2026. Concept exploration, not a final identity.</span></div></div>
+</footer>
+
+<script type="module">
+// ───────── builders-os-motion.js, inlined unchanged (minus `export`) so that this file opens with a double click ─────────
+// Builders OS: logo construction. Plain canvas 2D, no dependencies.
+// Every frame is a pure function of time: render(t) draws second t, in any order, so it can be played, scrubbed or tied to scroll.
+//
+//   import { createBuildersOS } from './builders-os-motion.js';
+//   const motion = createBuildersOS(canvas, { background: null });
+//   motion.play();            // or motion.seek(seconds), or motion.still('watch')
+
+const COLORS = {
+  "ground": "#151515",
+  "main": "#E86EF3",
+  "second": "#FFFFFF",
+  "accent": "#48C2FF",
+  "grid": "#595959",
+  "brand": "#FBCA00",
+  "sun": "#F8E623",
+  "mint": "#48E36A",
+  "teal": "#61DFCA",
+  "teal2": "#38CBD0",
+  "teal3": "#227C86",
+  "violet": "#9662FE",
+  "violet2": "#7546E2",
+  "violet3": "#621FD5",
+  "leaf": "#45AD40",
+  "leaf2": "#2B880E",
+  "peach": "#FFAA56",
+  "rust": "#DD5C3B",
+  "pink": "#EA3EA5",
+  "wine": "#BA286F",
+  "blue": "#5387F6",
+  "navy": "#252BA7"
+};
+
+const DURATION = 31.875;   // seconds; 68 beats at 128 bpm
+
+// a second at which each figure stands finished
+const STILLS = { brand: 0, os: 12.4, watch: 15.4, fast: 18.2, context: 21, viz: 23.85, arch: 26.65, smart: 31 };
+
+// stretches that play well alone: from and to, in seconds
+const PARTS = { o: [0, 7.4], os: [0, 12.7], watch: [13.35, 15.5], fast: [16.16, 18.3], context: [18.97, 21.1], viz: [21.78, 23.95], arch: [24.6, 26.75], smart: [27.41, 31.875], products: [13.35, 31.875] };
+
+function figure(colors) {
+  const window = { W: {} }, W = window.W;
+  const kit = { W: 1080, H: 1080, seg: (t, a, b) => Math.max(0, Math.min(1, (t - a) / (b - a))) };
+  const CURVE = { Quad: t => t * t, Cubic: t => t ** 3, Quart: t => t ** 4, Sine: t => 1 - Math.cos(t * Math.PI / 2), Expo: t => t ? 2 ** (10 * t - 10) : 0, Back: t => 2.70158 * t ** 3 - 1.70158 * t * t };
+  W.ease = (name, x) => {
+    if (!name || name === 'linear') return x; if (name === 'hold') return 0;
+    const m = /^(inOut|in|out)(\w+)$/.exec(name), e = CURVE[m[2]];
+    return m[1] === 'in' ? e(x) : m[1] === 'out' ? 1 - e(1 - x) : x < .5 ? e(2 * x) / 2 : 1 - e(2 - 2 * x) / 2;
+  };
+  W.col = v => colors[v] || v;
+  W.key = (v, t) => {   // a number, or keys [[second, value, ease to the next key], ...]
+    if (!Array.isArray(v)) return v;
+    if (!v.length || t <= v[0][0]) return v.length ? v[0][1] : 1;
+    for (let i = 0; i < v.length - 1; i++) { const [t0, a, e] = v[i], [t1, b] = v[i + 1]; if (t < t1) return a + (b - a) * W.ease(e, (t - t0) / (t1 - t0)); }
+    return v[v.length - 1][1];
+  };
+
+  // ---- timeline ----
+  // The plan. Times are written in beats: 128 bpm, one beat is 0.469 s.
+  //  0 Builders logo   2 grid over it   5 second grid   8 outline   10 extrusion   12 O in color
+  // 16 zoom out, a second sheet of grid slides right and the S is traced on it   18 extrusion   20 S in color, the grid leaves   22 Builders
+  // 28 one product letter every six beats, at the size of the OS: fold flat, the line runs on into the next letter, extrude, color and name   68 end
+  window.W ||= {};
+  W.beat = 60 / 128;
+  W.depth = 1.5;   // how many cells the end grid stands up and to the right of the start grid
+  { const b = W.beat, box = [540, 540, 720, 720];
+  // a hit: coils for a moment, is fastest exactly on its beat, then brakes hard
+  const hit = (at, from, to, len, ease = 'outExpo', coil = .13) => [[at * b - coil, from, 'inExpo'], [at * b, from + (to - from) * .3, ease], [at * b + len, to]];
+  // the grid is there while something is built and leaves when the color lands, so that each finished figure stands alone
+  const grid = first => [...first, [20.4 * b, 1, 'inOutSine'], [21.4 * b, 0, 'hold'], ...[28, 34, 40, 46, 52, 58].flatMap(c => [[c * b, 0, 'outSine'], [(c + .8) * b, 1, 'hold'], [(c + 3.2) * b, 1, 'inOutSine'], [(c + 4.2) * b, 0, 'hold']])];
+  const cam = (n, wide, close) => { const a = hit(16, n, wide, .7), z = hit(28.6, wide, close, .6); return [...a.slice(0, 2), [a[2][0], wide, 'hold'], ...z]; };
+  W.plan = { v: 1,
+    palette: ['ground', 'main', 'second', 'accent', 'grid', 'brand', 'sun', 'mint', 'teal', 'teal2', 'teal3', 'violet', 'violet2', 'violet3', 'leaf', 'leaf2', 'peach', 'rust', 'pink', 'wine', 'blue', 'navy'],
+    scenes: [
+      { id: 'build', set: 'sheet', note: 'The Builders logo gives the grid; the O and the S of Builders OS are built on it; then the letter and name of each product',
+        // wide enough for O and S on beat 16; the products keep that size, the letter centered over its name
+        cam: { zoom: cam(1, .5441, .5441), x: cam(0, 431.1, 0), y: cam(0, -182.8, 118.5) },
+        things: [
+          { id: 'brand', label: 'Builders logo', kind: 'box', at: box, color: 'brand', depth: 0, show: [[4.6 * b, 1, 'inOutSine'], [5.6 * b, 0]] },
+          { id: 'start', label: 'Start grid', kind: 'box', at: box, color: 'grid', depth: 0, show: grid([]) },
+          { id: 'end', label: 'End grid', kind: 'box', at: box, color: 'grid', depth: 0, show: grid([[5 * b, 0, 'outCubic'], [5.4 * b, 1, 'hold']]) },
+          { id: 'glass', label: 'O, translucent walls', kind: 'box', at: box, color: 'second', depth: 0, show: [[12 * b + .7, 1, 'linear'], [12 * b + .8, 0]] },
+          { id: 'solid', label: 'O of OS', kind: 'box', at: box, color: 'main', depth: 0 },
+          { id: 'outline', label: 'O, outlines', kind: 'box', at: box, color: 'second', depth: 0, show: [[12 * b + .1, 1, 'inOutSine'], [12 * b + .65, 0, 'hold'], [28 * b - .16, 0, 'outCubic'], [28 * b, 1, 'hold'], [28.4 * b, 1, 'hold'], [28.4 * b + .01, 0]] },
+          { id: 'lglass', label: 'Letters, translucent walls', kind: 'box', at: box, color: 'second', depth: 0 },
+          { id: 'letter0', label: 'S of OS', kind: 'box', at: box, color: 'sun', depth: 0 },
+          { id: 'letter1', label: 'Letter W', kind: 'box', at: box, color: 'teal', depth: 0 },
+          { id: 'letter2', label: 'Letter F', kind: 'box', at: box, color: 'violet', depth: 0 },
+          { id: 'letter3', label: 'Letter C', kind: 'box', at: box, color: 'leaf', depth: 0 },
+          { id: 'letter4', label: 'Letter V', kind: 'box', at: box, color: 'sun', depth: 0 },
+          { id: 'letter5', label: 'Letter A', kind: 'box', at: box, color: 'main', depth: 0 },
+          { id: 'letter6', label: 'Letter S', kind: 'box', at: box, color: 'blue', depth: 0 },
+          { id: 'loutline', label: 'Letters, outlines', kind: 'box', at: box, color: 'second', depth: 0 },
+          // the words keep their place on the frame, whatever the camera does
+          { id: 'builders', label: 'Builders wordmark', kind: 'box', at: [540, 540, 1080, 1080], color: 'second', depth: 1e6 },
+          { id: 'names', label: 'Product names', kind: 'box', at: [540, 540, 1080, 1080], color: 'second', depth: 1e6 } ] } ] };
+  // Progress of each move, 0 to 1
+  W.move = {
+    grid: 2 * b,
+    up: hit(6, 0, 1, .36, 'outBack'),
+    right: hit(7, 0, 1, .36, 'outBack'),
+    trace: [[8 * b - .1, 0, 'inOutExpo'], [9.4 * b, 1]],
+    // out on beat 10, and back into the front square on beat 28
+    extrude: [...hit(10, 0, 1, .46, 'outBack', .2).slice(0, 2), [10 * b + .46, 1, 'hold'], [28 * b - .38, 1, 'outQuad'], [28 * b - .22, 1.06, 'inOutExpo'], [28 * b + .22, 0]],
+    leave: 27 * b,
+    // the color: one hit, six facets in place, each starting a breath after the one before while the others still fade
+    color: { at: 12 * b - .02, step: .05, dur: .42, ease: 'outQuart' },
+    // the second sheet of grid, for the S, out to the right on beat 16; in cells
+    second: hit(16, 0, 5.9875, .7),
+    // the wordmark: when its first character comes in, and when it leaves
+    builders: [22 * b - .04, 27.7 * b] };
+  // The figures after the O. tone: the colors of level, rising and overlapping walls (upright and falling walls wear the thing's own color)
+  W.letters = [
+    ['S', 16.7, 18, 20, 28, ['second', 'second', 'mint']],
+    ...[['W', ['teal2', 'teal2', 'teal3'], 'Watch', 'teal'], ['F', ['violet2', 'violet2', 'violet3'], 'Fast', 'violet'], ['C', ['mint', 'mint', 'leaf2'], 'Context', 'mint'],
+      ['V', ['peach', 'peach', 'rust'], 'Viz', 'sun'], ['A', ['pink', 'main', 'wine'], 'Arch', 'main'], ['S', ['accent', 'accent', 'navy'], 'Smart', 'accent']]
+      .map(([id, tone, name, ink], i) => { const c = 28 + 6 * i; return [id, c + .4, c + 2, c + 3, i < 5 ? c + 6 : 0, tone, name, ink]; })
+  ].map(([id, on, out, color, leave, tone, name, ink]) => {
+    const x = leave * b, m = { at: color * b - .02, dur: .42, all: .7, ease: 'outQuart' };
+    return { id, tone, name, ink, on: on * b, color: m, leave: leave ? x - .39 : 1e9, end: leave ? x + .22 : 1e9,
+      // the line runs from the last letter into this one: its head leaves first, its tail follows
+      head: [[on * b, 0, 'inOutQuart'], [on * b + .46, 1]], tail: [[on * b + .12, 0, 'inOutQuart'], [on * b + .58, 1]],
+      extrude: [...hit(out, 0, 1, .46, 'outBack', .2).slice(0, 2), [out * b + .46, 1, 'hold'], ...(leave ? [[x - .38, 1, 'outQuad'], [x - .22, 1.06, 'inOutExpo'], [x + .22, 0]] : [])],
+      lines: [[m.at + .1, 1, 'inOutSine'], [m.at + .65, 0, 'hold'], ...(leave ? [[x - .16, 0, 'outCubic'], [x, 1]] : [])],
+      // the name comes in with the color and leaves as the line runs on
+      word: [color * b - .04, leave ? (leave + .1) * b : 1e9] };
+  });
+  }
+
+
+  // ---- grid, Builders mark and the O ----
+  // The figure, from the Figma keyframes: one unit U is a grid cell, the square is 4U, the shift is D units up and D right.
+  window.W ||= {};
+  { const U = 144, S = 4 * U, L = -396, T = -180, D = W.depth, R = L + S, B = T + S;   // the front square, around the logo's center
+  W.logoFit = (c, o) => { c.globalAlpha *= o.show; c.scale(o.w / 720, o.h / 720); c.lineCap = 'butt'; c.lineJoin = 'miter'; };
+  W.logoPoly = (c, col, a, pts) => {
+    c.save(); c.globalAlpha *= a; c.fillStyle = col; c.beginPath();
+    pts.forEach(([x, y], i) => i ? c.lineTo(x, y) : c.moveTo(x, y)); c.closePath(); c.fill(); c.restore();
+  };
+  W.logoLine = (c, x0, y0, x1, y1) => { c.beginPath(); c.moveTo(x0, y0); c.lineTo(x1, y1); c.stroke(); };
+
+  // Four walls grown from the front square along 45 degrees. across: top and bottom walls, upright: left and right walls (never ahead of across).
+  // Where an upright wall and an across wall cover the same place, that place is blue.
+  // e: a hair of overlap under a shared edge, so that no ground shows through the joins once the walls are solid.
+  W.logoWalls = (c, across, upright, tone, alpha, e, both = W.col('accent'), white = W.col('second')) => {
+    const a = across * U * D, b = Math.min(upright, across) * U * D, P = (col, k, pts) => W.logoPoly(c, col, k, pts);
+    if (a <= 0) return;
+    if (b > 0) {
+      P(both, alpha.both, [[L, T], [L + b, T - b], [L + b + e, T - b], [L + b + e, T + e], [L, T + e]]);
+      P(both, alpha.both, [[R, B], [R + b, B - b], [R + b, B - a - e], [R - e, B - a - e], [R - e, B]]);
+    }
+    P(white, alpha.across, [[L + b, T], [R + e, T], [R + a + e, T - a], [L + a, T - a], [L + b, T - b]]);
+    P(white, alpha.across, [[L - e, B], [b > 0 ? R : R + e, B], [b > 0 ? R : R + e, B - a], [L + a - e, B - a]]);
+    if (a > b) P(white, alpha.across, [[R + b, B - b], [R + a, B - a], [R + b, B - a]]);
+    if (b > 0) {
+      P(tone, alpha.upright, [[L, T], [L + b, T], [L + b, B - b], [L, B]]);
+      P(tone, alpha.upright, [[R, T], [R + b, T - b], [R + b, B - a], [R, B - a]]);
+    }
+  };
+
+  W.brandMark = (c, o) => {   // the Builders logo: seven cells of the grid it gave rise to
+    if (o.show <= 0) return;
+    W.logoFit(c, o); c.fillStyle = o.color;
+    c.beginPath(); for (const [x, y, w, h] of [[0, 0, 1, 1], [2, 0, 2, 1], [3, 1, 1, 1], [0, 2, 1, 1], [0, 3, 2, 1], [3, 3, 1, 1]]) c.rect(L + x * U, T + y * U, w * U, h * U); c.fill();
+  };
+  W.logoStart = (c, o) => {   // the start grid rules itself in, line after line
+    W.logoFit(c, o); c.strokeStyle = o.color; c.lineWidth = 1.8 * 720 / o.w;
+    for (let i = 0; i < 5; i++) {
+      const k = W.ease('outExpo', kit.seg(o.t - W.move.grid, -.02 + i * .04, .5 + i * .04)), j = W.ease('outExpo', kit.seg(o.t - W.move.grid, .02 + i * .04, .54 + i * .04));
+      if (k > 0) W.logoLine(c, L + i * U, B, L + i * U, B - S * k);
+      if (j > 0) W.logoLine(c, L, B - i * U, L + S * j, B - i * U);
+    }
+    const g = o.t < W.move.leave ? U * W.key(W.move.second, o.t) : 0;   // the second sheet, for the S
+    if (g > 1) for (let i = 0; i < 5; i++) { W.logoLine(c, L + g + i * U, B, L + g + i * U, T); W.logoLine(c, L + g, B - i * U, R + g, B - i * U); }
+  };
+  W.logoEnd = (c, o) => {   // its dashed copy lifts off, one unit up, then one unit right
+    if (o.show <= 0) return;
+    W.logoFit(c, o); c.strokeStyle = o.color; c.lineWidth = 1.8 * 720 / o.w;
+    c.translate(U * D * W.key(W.move.right, o.t), -U * D * W.key(W.move.up, o.t));
+    c.setLineDash([U / 10, U / 10]); c.lineDashOffset = U / 20;
+    const g = o.t < W.move.leave ? U * W.key(W.move.second, o.t) : 0;
+    for (const x of g > 1 ? [0, g] : [0]) for (let i = 0; i < 5; i++) { W.logoLine(c, L + x + i * U, T, L + x + i * U, B); W.logoLine(c, L + x, T + i * U, R + x, T + i * U); }
+    c.setLineDash([]);
+  };
+  W.logoOutline = (c, o) => {   // the square is traced, then its copy travels along the diagonal
+    const p = W.key(W.move.trace, o.t) * 2 * S; if (p <= 0 || o.show <= 0) return;
+    W.logoFit(c, o); c.strokeStyle = o.color; c.lineWidth = 3.6 * 720 / o.w;
+    if (p >= 2 * S) c.strokeRect(L, T, S, S);
+    else {
+      const s = Math.min(p, S), r = p - s;
+      c.beginPath();
+      if (r > 0) c.moveTo(L + r, T);
+      c.lineTo(L, B - s); c.lineTo(L, B); c.lineTo(L + s, B);
+      if (r > 0) c.lineTo(R, B - r);
+      c.stroke();
+    }
+    const d = U * D * W.key(W.move.extrude, o.t);
+    if (d > 0) {
+      c.strokeRect(L + d, T - d, S, S);
+      for (const [x, y] of [[L, T], [R, T], [R, B]]) W.logoLine(c, x, y, x + d, y - d);
+    }
+  };
+  W.logoGlass = (c, o) => {   // one colorless glass: only its shades tell the walls apart, two layers being lighter; the logo's colors wait for the fill
+    const d = W.key(W.move.extrude, o.t); if (d <= 0 || o.show <= 0) return;
+    W.logoFit(c, o); W.logoWalls(c, d, d, o.color, { across: .34, upright: .2, both: .47 }, 0, o.color, o.color);
+  };
+  W.logoSolid = (c, o) => {   // nothing travels: the facets turn from glass to solid where they stand, in one overlapping ripple round the square
+    const m = W.move.color, k = i => W.ease(m.ease, kit.seg(o.t, m.at + i * m.step, m.at + i * m.step + m.dur)); if (o.t <= m.at) return;
+    W.logoFit(c, o);
+    const x = o.t > W.move.leave ? W.key(W.move.extrude, o.t) : 1;   // later the solid walls fold back into the front square
+    if (k(5) >= 1) return W.logoWalls(c, x, x, o.color, { across: 1, upright: 1, both: 1 }, .7);
+    const V = U * D, white = W.col('second'), blue = W.col('accent');
+    [[white, [[L + V, T], [R, T], [R + V, T - V], [L + V, T - V]]],   // top
+     [o.color, [[R, T], [R + V, T - V], [R + V, B - V], [R, B - V]]],   // right
+     [blue, [[R, B], [R + V, B - V], [R, B - V]]],   // overlap, bottom right
+     [white, [[L, B], [R, B], [R, B - V], [L + V, B - V]]],   // bottom
+     [o.color, [[L, T], [L + V, T], [L + V, B - V], [L, B]]],   // left
+     [blue, [[L, T], [L + V, T - V], [L + V, T]]]   // overlap, top left
+    ].forEach(([col, pts], i) => { if (k(i) > 0) W.logoPoly(c, col, k(i), pts); });
+  };
+  }
+
+  // ---- the letters and the running line ----
+  // The letters, on the same 4 by 4 grid with the same shift. A letter is a few pen lines; each straight side becomes a wall along 45 degrees.
+  window.W ||= {};
+  { const U = 144, L = -396, B = 396, D = W.depth, at = ([x, y]) => [L + x * U, B - y * U];   // grid cells, counted from the front square's bottom left
+  const SHAPE = {
+    O: [[[4, 4], [0, 4], [0, 0], [4, 0], [4, 4]]],
+    W: [[[0, 4], [1, 0], [2, 4], [3, 0], [4, 4]]],
+    F: [[[4, 4], [0, 4], [0, 0]], [[0, 2], [3, 2]]],
+    C: [[[4, 4], [0, 4], [0, 0], [4, 0]]],
+    V: [[[0, 4], [2, 0], [4, 4]]],
+    A: [[[0, 0], [2, 4], [4, 0]], [[0.5, 1], [3.5, 1]]],
+    S: [[[4, 4], [0, 4], [0, 2], [4, 2], [4, 0], [0, 0]]] };
+  // One line writes them all. ROUTE is the pen's way through a letter, start to end; LINK is its way along the grid from there to the next letter's start.
+  // A crossbar is a branch: it is drawn while the pen goes from one point of the route to another.
+  const ROUTE = { O: [[0, 4], [4, 4], [4, 0], [0, 0], [0, 4]], W: SHAPE.W[0], F: SHAPE.F[0], C: [[4, 4], [0, 4], [0, 0], [4, 0]], V: [[4, 4], [2, 0], [0, 4]], A: SHAPE.A[0], S: SHAPE.S[0] };
+  const LINK = { FC: [[4, 0]] };   // around the sheet; the others go straight along its edge
+  const mix = (p, q, k) => [p[0] + (q[0] - p[0]) * k, p[1] + (q[1] - p[1]) * k], far = (p, q) => Math.hypot(p[0] - q[0], p[1] - q[1]);
+  const sides = id => SHAPE[id].flatMap(line => line.slice(1).map((q, i) => [line[i], q]));
+  const lengths = pts => pts.reduce((s, p, i) => [...s, i ? s[i - 1] + far(pts[i - 1], p) : 0], []);
+  // the piece of a line between two distances along it
+  const piece = (pts, a, z) => {
+    const s = lengths(pts), out = []; a = Math.max(0, a); z = Math.min(s.at(-1), z); if (z - a < 1e-4) return null;
+    for (let i = 1; i < pts.length; i++) { const lo = Math.max(a, s[i - 1]), hi = Math.min(z, s[i]); if (hi - lo < 1e-6) continue;
+      const at = x => mix(pts[i - 1], pts[i], (x - s[i - 1]) / (s[i] - s[i - 1])); if (!out.length) out.push(at(lo)); out.push(at(hi)); }
+    return out.length > 1 ? out : null;
+  };
+  const total = id => lengths(ROUTE[id]).at(-1);
+  const BRANCH = { F: { line: SHAPE.F[1], from: 6, to: 8 }, A: { line: SHAPE.A[1], from: far([0, 0], [.5, 1]), to: 2 * far([0, 0], [2, 4]) - far([0, 0], [.5, 1]) } };
+  // everything the pen shows with its tail at a and its head at z along one letter's route
+  const drawn = (id, a, z) => {
+    const out = [piece(ROUTE[id], a, z)], k = BRANCH[id];
+    if (k) { const n = far(...k.line) / (k.to - k.from); out.push(piece(k.line, (a - k.from) * n, (z - k.from) * n)); }
+    return out.filter(Boolean);
+  };
+  const run = (from, to) => {   // the old letter, the way across, the new letter: one line, and what of it shows
+    const A = from ? total(from) : 0, B = total(to), way = from ? [ROUTE[from].at(-1), ...(LINK[from + to] || []), ROUTE[to][0]] : null, M = way ? lengths(way).at(-1) : 0;
+    return (tail, head) => { const a = tail * (A + M), z = A + head * (M + B); return [...(from ? drawn(from, a, z) : []), ...(M ? [piece(way, a - A, z - A)].filter(Boolean) : []), ...drawn(to, a - A - M, z - A - M)]; };
+  };
+  // walls at depth d, and the places where two of them cross
+  const area = p => p.reduce((s, [x, y], i) => { const [u, v] = p[(i + 1) % p.length]; return s + x * v - u * y; }, 0) / 2;
+  const wall = ([p, q], d) => { const w = [p, q, [q[0] + d, q[1] + d], [p[0] + d, p[1] + d]]; return area(w) < 0 ? w.reverse() : w; };
+  const cross = (p, q) => {
+    let out = p;
+    for (let i = 0; i < q.length && out.length; i++) {
+      const [ax, ay] = q[i], [bx, by] = q[(i + 1) % q.length], s = ([x, y]) => (bx - ax) * (y - ay) - (by - ay) * (x - ax), src = out; out = [];
+      src.forEach((c, j) => { const n = src[(j + 1) % src.length], a = s(c), b = s(n); if (a >= 0) out.push(c); if (a * b < 0) out.push(mix(c, n, a / (a - b))); });
+    }
+    return out.length > 2 && area(out) > .004 ? out : null;
+  };
+  // four kinds of place: level walls, rising walls, upright or falling walls (the letter's own color), and overlaps
+  const kindOf = ([p, q]) => p[1] === q[1] ? 'level' : (q[0] - p[0]) * (q[1] - p[1]) > 0 ? 'rise' : 'own';
+  const facets = id => {
+    const s = sides(id), w = s.map(x => wall(x, D)), out = [];
+    w.forEach((p, i) => { out.push({ kind: kindOf(s[i]), pts: p }); for (let j = 0; j < i; j++) { const x = cross(p, w[j]); if (x) out.push({ kind: 'both', pts: x }); } });
+    return out;
+  };
+  // the S of OS is written afresh on its own sheet; from the O on, one line runs through all the products, while the S of OS is wiped along its own way
+  const PLAN = W.letters.map((l, i) => ({ ...l, sides: sides(l.id), facets: facets(l.id), line: run(i ? (i === 1 ? 'O' : W.letters[i - 1].id) : null, l.id) }));
+  const slide = (l, t) => l === PLAN[0] ? U * W.key(W.move.second, t) : 0;   // how far right the second sheet is, in film pixels
+  const now = t => PLAN.findLastIndex(l => t >= l.on);
+
+  W.letterOutline = (c, o) => {
+    const l = PLAN[now(o.t)]; if (!l) return;
+    const show = W.key(l.lines, o.t) * o.show; if (show <= 0) return;
+    W.logoFit(c, o); c.globalAlpha *= show / (o.show || 1); c.strokeStyle = o.color; c.lineWidth = 3.6 * 720 / o.w; c.miterLimit = 3;
+    const d = D * W.key(l.extrude, o.t), draw = (pts, k) => { c.beginPath(); pts.forEach((p, i) => { const [x, y] = at([p[0] + k, p[1] + k]); i ? c.lineTo(x, y) : c.moveTo(x, y); }); };
+    if (o.t < l.tail[1][0]) {
+      c.lineCap = 'square'; const tail = W.key(l.tail, o.t), head = W.key(l.head, o.t);
+      if (l === PLAN[1]) { c.save(); c.translate(U * W.key(W.move.second, o.t), 0); for (const p of drawn('S', tail * total('S'), 99)) { draw(p, 0); c.stroke(); } c.restore(); }
+      c.translate(slide(l, o.t), 0); for (const p of l.line(tail, head)) { draw(p, 0); c.stroke(); } return;
+    }
+    c.translate(slide(l, o.t), 0);
+    for (const line of SHAPE[l.id]) for (const k of d > 0 ? [0, d] : [0]) { c.lineCap = 'square'; draw(line, k); c.stroke(); }
+    if (d > 0) for (const p of new Map(SHAPE[l.id].flat().map(p => [p.join(), p])).values()) { draw([p, [p[0] + d, p[1] + d]], 0); c.stroke(); }
+  };
+  W.letterGlass = (c, o) => {   // one colorless glass: every wall is laid down whole, so two layers simply read lighter
+    const l = PLAN[now(o.t)]; if (!l || o.t > l.color.at + l.color.all + .12) return;
+    const d = D * W.key(l.extrude, o.t); if (d <= 0) return;
+    W.logoFit(c, o); c.translate(slide(l, o.t), 0); c.globalAlpha *= 1 - kit.seg(o.t, l.color.at + l.color.all, l.color.at + l.color.all + .1);
+    for (const s of l.sides) W.logoPoly(c, o.color, kindOf(s) === 'own' ? .2 : .34, wall(s, d).map(at));
+  };
+  W.letterSolid = n => (c, o) => {   // the facets turn solid in place, in the order the pen writes them; later the solid walls fold back flat
+    const l = PLAN[n], m = l.color; if (o.t <= m.at || o.t >= l.end) return;
+    W.logoFit(c, o); c.translate(slide(l, o.t), 0); c.miterLimit = 3;
+    const tone = { level: W.col(l.tone[0]), rise: W.col(l.tone[1]), own: o.color, both: W.col(l.tone[2]) }, done = o.t >= m.at + m.all;
+    let list = l.facets, d = 1;
+    if (o.t > l.leave) { d = D * W.key(l.extrude, o.t); if (d <= .01) return; const w = l.sides.map(s => wall(s, d)); list = w.map((pts, i) => ({ kind: kindOf(l.sides[i]), pts })); w.forEach((p, i) => { for (let j = 0; j < i; j++) { const x = cross(p, w[j]); if (x) list.push({ kind: 'both', pts: x }); } }); }
+    const step = (m.all - m.dur) / (l.facets.length - 1);
+    for (const top of [false, true]) list.forEach((f, i) => {
+      if ((f.kind === 'both') !== top) return;
+      const k = done ? 1 : W.ease(m.ease, kit.seg(o.t, m.at + i * step, m.at + i * step + m.dur)), pts = f.pts.map(at); if (k <= 0) return;
+      W.logoPoly(c, tone[f.kind], k, pts);
+      if (done) { c.strokeStyle = tone[f.kind]; c.lineWidth = 1; c.beginPath(); pts.forEach(([x, y], j) => j ? c.lineTo(x, y) : c.moveTo(x, y)); c.closePath(); c.stroke(); }   // a hair wider, so no ground shows at the joins
+    });
+  };
+  }
+
+
+  // ---- wordmarks ----
+  // The Builders wordmark and the product names, from the user's own Figma outlines: one path a character, from the word's left edge and baseline.
+  window.W ||= {};
+  { const PATH = {
+    Be: ['M0 0V-139.5H71.6C80 -139.5 87.3 -138 93.7 -135C100 -132 104.9 -127.8 108.5 -122.4C112 -117.1 113.8 -111 113.8 -104C113.8 -97 112 -91 108.3 -86.1C104.6 -81.3 99.6 -77.7 93.3 -75.2V-74.6C98.7 -73.2 103.4 -70.9 107.4 -67.7C111.6 -64.5 114.8 -60.5 117.1 -55.8C119.5 -51.1 120.7 -45.7 120.7 -39.8C120.7 -31.8 118.7 -24.9 114.8 -18.9C110.9 -13 105.5 -8.3 98.6 -5C91.9 -1.7 83.9 0 74.7 0H0ZM29.1 -25.5H69.6C76.6 -25.5 82 -27 85.7 -30C89.5 -33.1 91.4 -37.5 91.4 -43.2C91.4 -49 89.5 -53.3 85.7 -56.3C82.1 -59.3 76.7 -60.8 69.7 -60.8H29.1V-25.5ZM29.1 -83.8H67.5C73 -83.8 77.2 -85.1 80.1 -87.6C83 -90.3 84.5 -94.1 84.5 -99C84.5 -103.9 83 -107.7 80.1 -110.2C77.2 -112.7 73 -114 67.5 -114H29.1V-83.8Z', 'M164 -67.9C157.1 -67.9 151.2 -69.2 146.2 -71.8C141.2 -74.5 137.3 -78.3 134.5 -83.1C131.8 -88 130.5 -93.8 130.5 -100.4C130.5 -107 131.8 -112.7 134.4 -117.4C137.1 -122.2 140.9 -125.9 145.8 -128.5C150.7 -131.1 156.6 -132.4 163.2 -132.4C169.9 -132.4 175.5 -131.1 180.3 -128.6C185 -126.1 188.7 -122.5 191.1 -117.8C193.7 -113.1 195 -107.5 195 -101V-94.9H148.8C149.5 -90.9 151.2 -87.9 153.7 -85.8C156.3 -83.8 159.7 -82.8 163.9 -82.8C167.2 -82.8 169.9 -83.3 171.7 -84.3C173.6 -85.5 175 -87.2 175.8 -89.5H194.9C193.5 -82.8 190.2 -77.5 184.7 -73.6C179.3 -69.8 172.4 -67.9 164 -67.9ZM149.1 -107.3H176.8C176.2 -110.7 174.7 -113.3 172.4 -114.9C170.2 -116.7 167.2 -117.5 163.3 -117.5C159.6 -117.5 156.5 -116.7 154 -114.9C151.6 -113.2 150 -110.7 149.1 -107.3Z'],
+    Watch: ['M246.1 0L206.4 -139.4H237L262.1 -45.4H263L291.7 -139.4H317.2L347.7 -45.4H348.4L373.2 -139.4H404L364.2 0H335.1L304.8 -97.3H304.1L275.2 0H246.1Z', 'M439.8 1.9C427.6 1.9 418.1 -1 411.2 -6.9C404.3 -12.8 400.9 -20.7 400.9 -30.3C400.9 -40.5 404.4 -48.4 411.5 -53.9C418.7 -59.4 428.9 -62.1 442.2 -62.1H471.8V-66.1C471.8 -77.2 465.1 -82.8 451.8 -82.8C440.2 -82.8 433.2 -78.8 430.8 -70.8H402.4C404.7 -82.1 410.1 -90.7 418.4 -96.6C426.8 -102.4 437.9 -105.4 451.8 -105.4C467.2 -105.4 478.9 -101.9 487 -95C495.1 -88.1 499.2 -78.1 499.2 -64.9V-28.2H512.6V0H483.7V-16.9H476.4C472.9 -10.9 468.1 -6.2 462.2 -2.9C456.2 0.3 448.7 1.9 439.8 1.9ZM444.1 -19.8C449.5 -19.8 454.2 -20.8 458.4 -22.7C462.5 -24.7 465.8 -27.3 468.2 -30.5C470.6 -33.8 471.8 -37.5 471.8 -41.7V-43.2H443.6C433.2 -43.2 428.1 -39.4 428.1 -31.7C428.1 -27.9 429.5 -25 432.4 -22.9C435.2 -20.8 439.1 -19.8 444.1 -19.8Z', 'M561.4 0C554 0 548.3 -1.8 544.1 -5.5C540.1 -9.3 538.1 -15 538.1 -22.7V-80.9H520.4V-103.3H538.5V-134.3H566.3V-103.3H590.3V-80.9H566.7V-22.4H592.7V0H561.4Z', 'M656.5 2.1C645.7 2.1 636.3 -0.1 628.1 -4.5C620.1 -8.9 613.8 -15.2 609.2 -23.2C604.7 -31.3 602.5 -40.7 602.5 -51.6C602.5 -62.5 604.7 -72 609.2 -80C613.6 -88.1 620 -94.3 628.1 -98.6C636.3 -103.1 645.7 -105.4 656.5 -105.4C670.2 -105.4 681.4 -101.9 690.3 -95C699.1 -88.1 704.7 -78.7 707 -66.6H678.2C676.7 -71.1 674.1 -74.5 670.5 -76.9C666.8 -79.4 662.1 -80.6 656.5 -80.6C648.8 -80.6 642.6 -78 637.9 -73C633.3 -67.9 631 -60.8 631 -51.6C631 -42.5 633.4 -35.3 638.1 -30.3C642.8 -25.2 648.9 -22.7 656.5 -22.7C668.7 -22.7 676.1 -27.9 678.7 -38.2H707.5C705.4 -25.6 700 -15.7 691.1 -8.6C682.3 -1.5 670.7 2.1 656.5 2.1Z', 'M719.9 0V-144.6H748.5V-88.5H749.2C752.5 -94 757 -98.1 762.6 -100.9C768.3 -103.8 774.9 -105.2 782.6 -105.2C795.6 -105.2 805.8 -101.2 813.4 -93.3C821.1 -85.5 825 -75 825 -61.8V0H796.4V-56.5C796.4 -64 794.3 -69.8 790.2 -73.7C786.2 -77.7 780.2 -79.7 772.4 -79.7C764.6 -79.7 758.7 -77.7 754.5 -73.7C750.5 -69.8 748.5 -64 748.5 -56.5V0H719.9Z'],
+    Fast: ['M245.3 0H216.2V-139.5H316.2V-114H245.3V-83H310.3V-57.5H245.3V0Z', 'M364.3 1.9C352.2 1.9 342.6 -1 335.7 -6.9C328.9 -12.9 325.4 -20.7 325.4 -30.3C325.4 -40.5 329 -48.4 336.1 -53.9C343.2 -59.4 353.4 -62.2 366.7 -62.2H396.3V-66.1C396.3 -77.2 389.7 -82.8 376.4 -82.8C364.8 -82.8 357.8 -78.8 355.4 -70.8H327C329.3 -82.1 334.6 -90.7 343 -96.6C351.4 -102.4 362.5 -105.4 376.4 -105.4C391.8 -105.4 403.5 -101.9 411.5 -95C419.6 -88.1 423.7 -78.1 423.7 -64.9V-28.2H437.1V0H408.2V-16.9H401C397.4 -10.9 392.7 -6.3 386.7 -2.9C380.7 0.3 373.3 1.9 364.3 1.9ZM368.6 -19.8C374 -19.8 378.8 -20.8 382.9 -22.7C387 -24.7 390.3 -27.3 392.7 -30.5C395.1 -33.8 396.3 -37.5 396.3 -41.7V-43.2H368.1C357.8 -43.2 352.6 -39.4 352.6 -31.7C352.6 -27.9 354 -25 356.9 -22.9C359.8 -20.8 363.7 -19.8 368.6 -19.8Z', 'M498.5 2.1C483.3 2.1 471.3 -1.1 462.5 -7.4C453.8 -13.8 449.1 -22.8 448.4 -34.3H475.9C476.8 -29.3 479.2 -25.7 483 -23.2C486.9 -20.8 492.4 -19.6 499.7 -19.6C511.5 -19.6 517.4 -22.9 517.4 -29.4C517.4 -32.1 516.5 -34.2 514.6 -35.6C512.9 -37.2 510 -38.4 505.9 -39.3L482.8 -43.7C462.1 -47.8 451.8 -57.4 451.8 -72.8C451.8 -82.7 455.8 -90.6 463.7 -96.4C471.6 -102.4 482.6 -105.4 496.6 -105.4C510.5 -105.4 521.5 -102.3 529.6 -96.2C537.8 -90.2 542.3 -81.7 543.1 -70.8H515.5C514.2 -75.6 512 -79.1 508.8 -81.3C505.6 -83.4 500.9 -84.5 494.8 -84.5C489.6 -84.5 485.6 -83.7 482.8 -82.1C480 -80.6 478.7 -78.3 478.7 -75.2C478.7 -73.1 479.5 -71.2 481.2 -69.7C483 -68.2 485.6 -67.1 489.2 -66.5L512.8 -62C523.5 -59.8 531.5 -56.3 536.5 -51.5C541.6 -46.7 544.1 -40.1 544.1 -31.8C544.1 -21.2 540.1 -12.9 532.2 -6.9C524.4 -0.9 513.2 2.1 498.5 2.1Z', 'M593 0C585.7 0 579.9 -1.8 575.8 -5.5C571.8 -9.3 569.8 -15 569.8 -22.7V-80.9H552.1V-103.3H570.1V-134.3H598V-103.3H622V-80.9H598.4V-22.4H624.4V0H593Z'],
+    Context: ['M280.2 2.6C266 2.6 253.5 -0.3 242.9 -6.2C232.3 -12.2 224.1 -20.6 218.2 -31.3C212.4 -42.2 209.5 -54.9 209.5 -69.4C209.5 -84.1 212.4 -96.8 218.2 -107.6C224.1 -118.4 232.3 -126.7 242.9 -132.6C253.5 -138.5 266 -141.5 280.2 -141.5C291.7 -141.5 301.8 -139.5 310.7 -135.5C319.6 -131.6 326.9 -126 332.5 -118.6C338.3 -111.3 341.9 -102.5 343.4 -92.3H313.1C311.8 -99.7 308.3 -105.5 302.4 -109.5C296.6 -113.6 289.2 -115.7 280.2 -115.7C267.4 -115.7 257.2 -111.6 249.7 -103.5C242.3 -95.3 238.5 -84 238.5 -69.4C238.5 -54.9 242.3 -43.6 249.7 -35.3C257.2 -27.2 267.4 -23.1 280.2 -23.1C289.2 -23.1 296.6 -25.1 302.4 -29.3C308.3 -33.4 311.8 -39.2 313.1 -46.7H343.4C341.9 -36.4 338.3 -27.6 332.5 -20.1C326.9 -12.8 319.6 -7.2 310.7 -3.3C301.8 0.6 291.7 2.6 280.2 2.6Z', 'M407.1 2.1C395.8 2.1 386 -0.1 377.6 -4.5C369.4 -9 362.9 -15.2 358.4 -23.2C353.8 -31.3 351.5 -40.8 351.5 -51.8C351.5 -62.7 353.7 -72.2 358.2 -80.2C362.8 -88.3 369.3 -94.5 377.6 -98.8C386 -103.2 395.9 -105.4 407.2 -105.4C418.5 -105.4 428.3 -103.2 436.5 -98.8C444.8 -94.5 451.2 -88.3 455.6 -80.2C460.1 -72.2 462.3 -62.7 462.3 -51.7C462.3 -40.8 460.1 -31.2 455.6 -23.1C451.2 -15 444.7 -8.8 436.3 -4.5C428.1 -0.1 418.3 2.1 407.1 2.1ZM407.1 -22.7C415.7 -22.7 422.3 -25.3 426.9 -30.5C431.5 -35.8 433.8 -42.9 433.8 -51.8C433.8 -60.8 431.5 -67.8 426.9 -72.8C422.3 -78 415.7 -80.6 407.1 -80.6C398.4 -80.6 391.6 -78 386.9 -72.8C382.3 -67.8 380 -60.8 380 -51.8C380 -42.9 382.3 -35.8 386.9 -30.5C391.6 -25.3 398.4 -22.7 407.1 -22.7Z', 'M486.8 0V-75.1H472.7V-103.3H501.6V-86.4H508.9C512.9 -92.4 517.9 -97 524 -100.2C530.1 -103.5 537.7 -105.2 546.7 -105.2C561.1 -105.2 572.2 -101.2 580 -93.3C587.9 -85.5 591.8 -75 591.8 -61.8V0H563.3V-56.5C563.3 -64.1 561.2 -69.8 557.1 -73.7C553 -77.7 547.1 -79.7 539.3 -79.7C531.5 -79.7 525.6 -77.7 521.4 -73.7C517.4 -69.8 515.4 -64.1 515.4 -56.5V0H486.8Z', 'M646.5 0C639.1 0 633.4 -1.8 629.3 -5.5C625.3 -9.3 623.2 -15 623.2 -22.7V-80.9H605.5V-103.3H623.6V-134.3H651.5V-103.3H675.4V-80.9H651.8V-22.4H677.8V0H646.5Z', 'M742.5 2.1C731.4 2.1 721.7 -0.1 713.4 -4.5C705.2 -9 698.8 -15.2 694.3 -23.2C689.8 -31.4 687.6 -41 687.6 -52C687.6 -63 689.8 -72.5 694.1 -80.4C698.5 -88.4 704.7 -94.6 712.7 -98.8C720.9 -103.2 730.5 -105.4 741.5 -105.4C752.3 -105.4 761.5 -103.3 769.2 -99.2C777 -95 783 -89.1 787.1 -81.4C791.2 -73.7 793.3 -64.6 793.3 -53.9V-44.2H715C716.1 -36.6 719 -30.7 723.7 -26.7C728.5 -22.7 734.6 -20.7 742.3 -20.7C748.4 -20.7 753.2 -21.7 756.8 -23.8C760.4 -25.8 762.9 -29 764.4 -33.2H793C790.7 -22.2 785.1 -13.5 776.3 -7.2C767.4 -1 756.2 2.1 742.5 2.1ZM715.7 -63.2H765.9C765 -69.7 762.5 -74.6 758.4 -77.8C754.2 -81.2 748.7 -82.8 741.7 -82.8C734.6 -82.8 728.9 -81.2 724.4 -77.8C720.1 -74.5 717.1 -69.6 715.7 -63.2Z', 'M796.8 0L837.1 -52.9L798.8 -103.3H830.9L853.4 -73L876.3 -103.3H908L869.9 -52.9L910.1 0H878L853.4 -33.1L828.5 0H796.8Z', 'M957.2 0C949.8 0 944.1 -1.8 940 -5.5C936 -9.3 934 -15 934 -22.7V-80.9H916.2V-103.3H934.3V-134.3H962.2V-103.3H986.1V-80.9H962.5V-22.4H988.5V0H957.2Z'],
+    Viz: ['M259.2 0L203.6 -139.4H235.6L276.4 -33H277.3L317.6 -139.4H348.9L293.3 0H259.2Z', 'M362.9 0V-103.3H391.5V0H362.9ZM377.2 -113.4C372.8 -113.4 369.1 -114.9 366 -117.9C363 -121 361.5 -124.8 361.5 -129.1C361.5 -133.5 363 -137.2 366 -140.1C369.1 -143.2 372.8 -144.8 377.2 -144.8C381.6 -144.8 385.2 -143.2 388.2 -140.1C391.3 -137.2 392.9 -133.5 392.9 -129.1C392.9 -124.8 391.3 -121 388.2 -117.9C385.2 -114.9 381.6 -113.4 377.2 -113.4Z', 'M408.5 0V-17.2L462.2 -80.6H411.6V-103.3H498.3V-86.1L444.6 -22.7H499.4V0H408.5Z'],
+    Arch: ['M202.6 0L261.6 -139.5H291.6L349.9 0H320L305.7 -34.1H246.1L231.5 0H202.6ZM255.2 -58.5H297.8L276.9 -108.8H276.1L255.2 -58.5Z', 'M371.3 0V-75.1H357.2V-103.3H386.2V-83H393.4C396.1 -90.2 400.5 -95.6 406.5 -99.2C412.4 -102.7 419.2 -104.5 426.6 -104.5H435.4V-79.7H425.4C416.5 -79.7 409.9 -77.2 405.6 -72.1C401.5 -67.1 399.4 -60.4 399.4 -52.2V0H371.3Z', 'M494.1 2.1C483.3 2.1 473.8 -0.1 465.7 -4.5C457.7 -9 451.3 -15.2 446.8 -23.2C442.3 -31.3 440 -40.8 440 -51.6C440 -62.6 442.3 -72 446.8 -80.1C451.2 -88.1 457.5 -94.3 465.7 -98.6C473.8 -103.1 483.3 -105.4 494.1 -105.4C507.8 -105.4 519 -101.9 527.8 -95C536.7 -88.1 542.2 -78.7 544.5 -66.6H515.8C514.3 -71.1 511.7 -74.5 508 -77C504.4 -79.4 499.7 -80.6 494.1 -80.6C486.4 -80.6 480.2 -78 475.5 -73C470.9 -67.9 468.6 -60.8 468.6 -51.6C468.6 -42.5 471 -35.4 475.7 -30.3C480.4 -25.3 486.5 -22.7 494.1 -22.7C506.3 -22.7 513.7 -27.9 516.3 -38.2H545.1C543 -25.6 537.5 -15.7 528.7 -8.6C519.9 -1.5 508.3 2.1 494.1 2.1Z', 'M557.5 0V-144.6H586.1V-88.5H586.8C590.1 -94 594.6 -98.1 600.2 -100.9C605.8 -103.8 612.5 -105.2 620.2 -105.2C633.2 -105.2 643.4 -101.2 651 -93.3C658.7 -85.5 662.5 -75 662.5 -61.8V0H634V-56.5C634 -64 631.9 -69.8 627.8 -73.7C623.7 -77.7 617.8 -79.7 610 -79.7C602.2 -79.7 596.3 -77.7 592.1 -73.7C588.1 -69.8 586.1 -64 586.1 -56.5V0H557.5Z'],
+    Smart: ['M271.3 2.1C252.6 2.1 237.6 -2 226.5 -10.2C215.4 -18.4 209.3 -29.8 208.2 -44.4H238.2C239.2 -36.8 242.6 -31.1 248.4 -27.2C254.2 -23.4 262.2 -21.5 272.5 -21.5C281.5 -21.5 288.4 -23 293 -25.8C297.5 -28.8 299.8 -33.2 299.8 -38.9C299.8 -43.4 298.3 -46.9 295.4 -49.6C292.5 -52.2 287.8 -54.2 281.2 -55.6L252.5 -61.5C239.5 -64.2 229.8 -68.8 223.4 -75.1C217 -81.5 213.8 -89.8 213.8 -100C213.8 -113 218.6 -123.2 228.4 -130.5C238.3 -137.8 251.6 -141.5 268.5 -141.5C285.6 -141.5 299.4 -137.7 309.8 -130C320.3 -122.3 326.1 -111.6 327.4 -97.8H297.4C294.1 -111.8 283.9 -118.8 267 -118.8C259.3 -118.8 253.2 -117.4 248.9 -114.7C244.5 -111.9 242.3 -108 242.3 -102.8C242.3 -94.9 248 -89.8 259.4 -87.5L289.3 -81.3C302.9 -78.5 312.7 -73.9 318.9 -67.3C325.3 -60.9 328.4 -52.2 328.4 -41.2C328.4 -27.5 323.4 -16.9 313.4 -9.3C303.6 -1.7 289.5 2.1 271.3 2.1Z', 'M353.9 0V-75.1H339.7V-103.3H368.7V-86.4H376.2C379.9 -92.4 384.7 -97 390.5 -100.2C396.4 -103.5 403.6 -105.2 412.2 -105.2C420.5 -105.2 427.5 -103.7 433.4 -100.7C439.4 -97.8 444.1 -93.5 447.7 -87.8H448.4C456.3 -99.4 468.1 -105.2 483.7 -105.2C497 -105.2 507.5 -101.3 515.3 -93.5C523.2 -85.8 527.1 -75.3 527.1 -62.2V0H498.5V-56.6C498.5 -72 491.2 -79.7 476.6 -79.7C462 -79.7 454.7 -72 454.7 -56.6V0H426.2V-56.6C426.2 -72 418.8 -79.7 404 -79.7C396.8 -79.7 391.4 -77.8 387.8 -74C384.2 -70.2 382.4 -64.5 382.4 -56.6V0H353.9Z', 'M582.4 1.9C570.3 1.9 560.7 -1 553.8 -6.9C547 -12.9 543.5 -20.7 543.5 -30.3C543.5 -40.5 547.1 -48.4 554.2 -53.9C561.3 -59.4 571.5 -62.2 584.8 -62.2H614.4V-66.1C614.4 -77.2 607.8 -82.8 594.5 -82.8C582.9 -82.8 575.9 -78.8 573.5 -70.8H545.1C547.4 -82.1 552.7 -90.7 561.1 -96.6C569.4 -102.4 580.6 -105.4 594.5 -105.4C609.8 -105.4 621.6 -101.9 629.6 -95C637.7 -88.2 641.8 -78.1 641.8 -64.9V-28.2H655.2V0H626.3V-16.9H619.1C615.5 -10.9 610.8 -6.3 604.8 -2.9C598.8 0.3 591.4 1.9 582.4 1.9ZM586.7 -19.8C592.1 -19.8 596.9 -20.8 601 -22.7C605.1 -24.7 608.4 -27.3 610.8 -30.5C613.2 -33.8 614.4 -37.5 614.4 -41.7V-43.2H586.2C575.9 -43.2 570.7 -39.4 570.7 -31.7C570.7 -27.9 572.1 -25 575 -22.9C577.9 -20.8 581.8 -19.8 586.7 -19.8Z', 'M676.8 0V-75.1H662.7V-103.3H691.6V-83H698.8C701.6 -90.2 706 -95.6 711.9 -99.2C717.9 -102.7 724.6 -104.5 732.1 -104.5H740.8V-79.7H730.9C721.9 -79.7 715.3 -77.2 711.1 -72.1C706.9 -67.1 704.9 -60.4 704.9 -52.2V0H676.8Z', 'M789.1 0C781.8 0 776 -1.8 771.9 -5.5C767.9 -9.3 765.9 -15 765.9 -22.7V-80.9H748.2V-103.3H766.2V-134.3H794.1V-103.3H818.1V-80.9H794.5V-22.4H820.5V0H789.1Z'],
+    Builders: ['M0 0V-139.5H71.6C80 -139.5 87.3 -138 93.7 -135C100 -132 104.9 -127.8 108.5 -122.4C112 -117.1 113.8 -111 113.8 -104C113.8 -97 112 -91 108.3 -86.1C104.6 -81.3 99.6 -77.6 93.3 -75.2V-74.5C98.7 -73.2 103.4 -70.9 107.4 -67.7C111.6 -64.4 114.8 -60.5 117.1 -55.8C119.5 -51.1 120.7 -45.7 120.7 -39.8C120.7 -31.9 118.7 -24.9 114.8 -18.9C110.9 -13 105.5 -8.3 98.6 -5C91.9 -1.7 83.9 0 74.7 0H0ZM29.1 -25.5H69.6C76.6 -25.5 82 -27 85.7 -30C89.5 -33.1 91.4 -37.5 91.4 -43.2C91.4 -49 89.5 -53.3 85.7 -56.3C82.1 -59.3 76.7 -60.8 69.7 -60.8H29.1V-25.5ZM29.1 -83.8H67.5C73 -83.8 77.2 -85.1 80.1 -87.6C83 -90.3 84.5 -94.1 84.5 -99C84.5 -103.9 83 -107.7 80.1 -110.2C77.2 -112.7 73 -114 67.5 -114H29.1V-83.8Z', 'M182.7 1.9C168.3 1.9 157.3 -1.9 149.6 -9.5C142 -17 138.1 -27.4 138.1 -40.5V-103.3H166.7V-46C166.7 -38.5 168.6 -32.9 172.4 -29.1C176.3 -25.4 182.1 -23.6 189.8 -23.6C197.7 -23.6 203.8 -25.6 208 -29.6C212.4 -33.6 214.5 -39.4 214.5 -46.8V-103.3H243.1V-28.2H257.2V0H228.3V-16.9H221.1C217 -10.8 211.9 -6.1 205.9 -2.9C200.1 0.3 192.3 1.9 182.7 1.9Z', 'M275.3 0V-103.3H303.8V0H275.3ZM289.6 -113.5C285.2 -113.5 281.5 -114.9 278.4 -117.9C275.4 -121 273.9 -124.8 273.9 -129.1C273.9 -133.5 275.4 -137.2 278.4 -140.1C281.5 -143.2 285.2 -144.8 289.6 -144.8C293.9 -144.8 297.6 -143.2 300.6 -140.1C303.7 -137.2 305.2 -133.5 305.2 -129.1C305.2 -124.8 303.7 -121 300.6 -117.9C297.6 -114.9 293.9 -113.5 289.6 -113.5Z', 'M327.5 0V-144.6H356.1V0H327.5Z', 'M423 2.1C412.4 2.1 403.4 -0.2 396 -4.6C388.6 -9.1 383 -15.4 379.3 -23.4C375.5 -31.6 373.6 -41 373.6 -51.6C373.6 -62.4 375.4 -71.8 379.1 -79.9C382.8 -88 388.1 -94.3 395.1 -98.6C402.2 -103.1 410.7 -105.4 420.6 -105.4C428.1 -105.4 434.6 -103.9 440 -101.1C445.5 -98.3 449.8 -94.3 452.8 -89.2H453.5V-144.6H482V-28.2H496.2V0H467.2V-16.9H460C456.3 -10.9 451.4 -6.3 445.2 -2.9C439.1 0.4 431.7 2.1 423 2.1ZM428.3 -22.7C436 -22.7 442.1 -24.8 446.6 -29.1C451.2 -33.5 453.5 -39.4 453.5 -47V-56.3C453.5 -63.9 451.2 -69.8 446.6 -74C442.1 -78.4 436 -80.6 428.3 -80.6C419.6 -80.6 413.1 -78 408.7 -72.8C404.3 -67.7 402.2 -60.6 402.2 -51.6C402.2 -42.7 404.3 -35.6 408.7 -30.5C413.1 -25.3 419.6 -22.7 428.3 -22.7Z', 'M561.5 2.1C550.3 2.1 540.6 -0.1 532.4 -4.5C524.1 -9 517.7 -15.2 513.2 -23.2C508.8 -31.4 506.5 -41 506.5 -52C506.5 -63 508.7 -72.5 513.1 -80.4C517.4 -88.4 523.6 -94.6 531.7 -98.8C539.8 -103.2 549.4 -105.4 560.4 -105.4C571.2 -105.4 580.4 -103.3 588.1 -99.2C595.9 -95 601.9 -89.1 606 -81.4C610.2 -73.7 612.2 -64.6 612.2 -53.9V-44.2H533.9C535.1 -36.6 538 -30.7 542.7 -26.7C547.4 -22.7 553.6 -20.7 561.3 -20.7C567.4 -20.7 572.2 -21.7 575.7 -23.8C579.3 -25.8 581.8 -29 583.3 -33.2H611.9C609.6 -22.2 604 -13.5 595.2 -7.2C586.4 -1 575.1 2.1 561.5 2.1ZM534.6 -63.2H584.9C583.9 -69.7 581.4 -74.6 577.3 -77.8C573.2 -81.1 567.6 -82.8 560.6 -82.8C553.6 -82.8 547.8 -81.1 543.4 -77.8C539 -74.5 536.1 -69.6 534.6 -63.2Z', 'M638.2 0V-75.1H624.1V-103.3H653V-83H660.2C663 -90.2 667.3 -95.6 673.3 -99.2C679.3 -102.7 686 -104.5 693.4 -104.5H702.2V-79.7H692.2C683.3 -79.7 676.7 -77.2 672.4 -72.1C668.3 -67.1 666.2 -60.4 666.2 -52.2V0H638.2Z', 'M759.6 2.1C744.5 2.1 732.5 -1.1 723.7 -7.4C714.9 -13.8 710.2 -22.8 709.5 -34.3H737.1C738 -29.3 740.4 -25.7 744.2 -23.2C748.1 -20.8 753.6 -19.6 760.9 -19.6C772.7 -19.6 778.6 -22.9 778.6 -29.4C778.6 -32.1 777.7 -34.1 775.8 -35.6C774.1 -37.2 771.2 -38.4 767.1 -39.3L744 -43.7C723.3 -47.7 713 -57.4 713 -72.8C713 -82.7 717 -90.6 724.9 -96.4C732.8 -102.4 743.8 -105.4 757.8 -105.4C771.6 -105.4 782.7 -102.3 790.8 -96.2C799 -90.2 803.4 -81.7 804.2 -70.8H776.7C775.4 -75.6 773.2 -79.1 770 -81.3C766.8 -83.4 762.1 -84.5 756 -84.5C750.8 -84.5 746.7 -83.7 744 -82.1C741.2 -80.6 739.8 -78.3 739.8 -75.2C739.8 -73.1 740.7 -71.2 742.4 -69.7C744.2 -68.2 746.8 -67.1 750.4 -66.5L773.9 -62C784.7 -59.8 792.6 -56.3 797.7 -51.5C802.7 -46.7 805.3 -40.1 805.3 -31.9C805.3 -21.2 801.3 -12.9 793.4 -6.9C785.6 -0.9 774.3 2.1 759.6 2.1Z'] };
+  const made = {}, glyphs = k => made[k] ||= PATH[k].map(d => new Path2D(d));
+  // each character rises out of the baseline a breath after the one before, and later leaves upward the same way, quicker
+  const IN = .5, STEP = .032, OUT = .24, AWAY = .014;
+  const word = (c, id, x, y, s, col, t, from, to, first = 0) => {
+    if (t <= from || t >= to + .6) return;
+    c.save(); c.translate(x, y); c.scale(s, s); c.beginPath(); c.rect(-20, -152, 1100, 158); c.clip(); c.fillStyle = col;
+    glyphs(id).forEach((g, i) => {
+      const a = W.ease('outExpo', kit.seg(t, from + (first + i) * STEP, from + (first + i) * STEP + IN)), z = W.ease('inCubic', kit.seg(t, to + i * AWAY, to + i * AWAY + OUT));
+      if (a <= 0 || z >= 1) return;
+      const dy = 164 * (1 - a - z); c.translate(0, dy); c.fill(g); c.translate(0, -dy);
+    });
+    c.restore();
+  };
+  W.wordBuilders = (c, o) => {   // centered over the OS, in the proportions of the lockup
+    c.globalAlpha *= o.show; c.scale(o.w / 1080, o.h / 1080); word(c, 'Builders', -316.5, -201, .7957, o.color, o.t, ...W.move.builders);
+  };
+  W.wordNames = (c, o) => {   // under the letter, on its left edge; Be stays, the product changes
+    c.globalAlpha *= o.show; c.scale(o.w / 1080, o.h / 1080);
+    const X = -215.5, Y = 278, Z = .52, named = W.letters.filter(l => l.name);
+    word(c, 'Be', X, Y, Z, o.color, o.t, named[0].word[0], 1e9);
+    named.forEach((l, i) => word(c, l.name, X, Y, Z, W.col(l.ink), o.t, ...l.word, i ? 0 : 2));
+  };
+  }
+
+
+  const scene = W.plan.scenes[0], draw = { brand: W.brandMark, start: W.logoStart, end: W.logoEnd, glass: W.logoGlass, solid: W.logoSolid, outline: W.logoOutline, lglass: W.letterGlass, loutline: W.letterOutline, letter0: W.letterSolid(0), letter1: W.letterSolid(1), letter2: W.letterSolid(2), letter3: W.letterSolid(3), letter4: W.letterSolid(4), letter5: W.letterSolid(5), letter6: W.letterSolid(6), builders: W.wordBuilders, names: W.wordNames };
+  return (c, t) => {   // in a 1080 by 1080 space
+    const zoom = W.key(scene.cam.zoom, t), cx = W.key(scene.cam.x, t), cy = W.key(scene.cam.y, t);
+    for (const th of scene.things) {
+      const f = 1 / (1 + th.depth), z = 1 + (zoom - 1) * f, [x, y, w, h] = th.at;
+      c.save(); c.translate(540 + (x - 540 - cx * f) * z, 540 + (y - 540 - cy * f) * z);
+      draw[th.id](c, { w: w * z, h: h * z, show: W.key(th.show ?? 1, t), color: W.col(th.color), t });
+      c.restore();
+    }
+  };
+}
+
+/**
+ * @param {HTMLCanvasElement} canvas  sized by CSS; the drawing is square and stays centered
+ * @param {object} [options]
+ * @param {string|null} [options.background]  '#151515' by default; null leaves the canvas transparent (for a dark page: the walls are white)
+ * @param {[number, number]} [options.range]  the seconds to play, for example PARTS.os; the whole piece by default
+ * @param {boolean} [options.loop]
+ * @param {object} [options.colors]  overrides for COLORS
+ * @param {() => void} [options.onEnd]
+ */
+function createBuildersOS(canvas, { background = '#151515', range = [0, DURATION], loop = false, colors = {}, onEnd } = {}) {
+  const c = canvas.getContext('2d'), paint = figure({ ...COLORS, ...colors }), [from, to] = range;
+  let now = from, last = 0, frame = 0;
+  const render = t => {
+    now = Math.max(0, Math.min(DURATION, t));
+    const s = Math.min(canvas.width, canvas.height) / 1080;
+    c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, canvas.width, canvas.height);
+    if (background) { c.fillStyle = background; c.fillRect(0, 0, canvas.width, canvas.height); }
+    c.setTransform(s, 0, 0, s, (canvas.width - 1080 * s) / 2, (canvas.height - 1080 * s) / 2);
+    paint(c, now);
+  };
+  const resize = () => { const d = Math.min(2, devicePixelRatio || 1), w = Math.round(canvas.clientWidth * d), h = Math.round(canvas.clientHeight * d); if (w && h && (w !== canvas.width || h !== canvas.height)) { canvas.width = w; canvas.height = h; } render(now); };
+  const pause = () => { cancelAnimationFrame(frame); frame = 0; };
+  const tick = ms => {
+    const t = now + (last ? Math.min(.1, (ms - last) / 1000) : 0); last = ms;
+    if (t >= to) { if (loop) render(from); else { render(to); frame = 0; onEnd?.(); return; } } else render(t);
+    frame = requestAnimationFrame(tick);
+  };
+  const play = () => {
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) { render(to); onEnd?.(); return; }   // the finished figure, still
+    if (frame) return; if (now >= to || now < from) now = from; last = 0; frame = requestAnimationFrame(tick);
+  };
+  const watch = new ResizeObserver(resize); watch.observe(canvas); resize();
+  return { play, pause, seek: t => { pause(); render(t); }, still: name => { pause(); render(STILLS[name]); }, get time() { return now; }, duration: DURATION, destroy: () => { pause(); watch.disconnect(); } };
+}
+
+// ───────── page ─────────
+const $ = (s, el = document) => el.querySelector(s), $$ = (s, el = document) => [...el.querySelectorAll(s)];
+// In the order of the animation. BeWatch and BeViz replace BeControl and BeView; index.html and the product page addresses still use the old names.
+const P = [
+  { id: 'watch', name: 'Watch', terr: 'enable', at: [10, 10], href: 'products/BeControl.dc.html', cat: 'Enterprise AI Management & Governance Platform', tag: 'Scale intelligence. Stay in control.', value: 'Your AI is growing. Your control needs to evolve at the same speed. Gain visibility and control over your organization’s AI ecosystem.', role: 'The control layer: visibility, policy and cost across every AI in use.', tags: ['AI Management', 'AI Gateway', 'AI Governance', 'AI FinOps', 'Model Management', 'Policies', 'Observability', 'Auditability', 'AI Asset Inventory'] },
+  { id: 'fast', name: 'Fast', terr: 'build', at: [0, 0], href: 'products/BeFast.dc.html', cat: 'AI Software Engineering Platform', tag: 'Build faster. Build better.', value: 'Accelerate software development without giving up the quality, security and standards of your company. Turn the knowledge of your best engineers into a capability shared by every team.', role: 'Brings enterprise context, standards and agents into the engineering cycle.', tags: ['AI-powered software development', 'Contextual engineering', 'AI coding agents', 'Engineering standards', 'Knowledge reuse', 'AI governance for software development', 'Developer productivity'] },
+  { id: 'context', name: 'Context', terr: 'enable', at: [10, 5], href: 'products/BeContext.dc.html', cat: 'Enterprise AI Context & Orchestration Platform', tag: 'Give intelligence context.', value: 'Connect everything your company knows to everything your AI can do. Turn scattered information into connected knowledge, intelligent decisions and automated actions.', role: 'The context layer: knowledge and orchestration for people, agents and applications.', tags: ['Enterprise Knowledge', 'RAG', 'AI Agents', 'Workflows', 'Orchestration', 'MCP', 'Integrations', 'APIs', 'Automation'] },
+  { id: 'viz', name: 'Viz', terr: 'operate', at: [0, 5], href: 'products/BeView.dc.html', cat: 'Intelligent Retail Media Platform', tag: 'Make every screen matter.', value: 'Turn every screen into a business opportunity. Connect content, audience and intelligence to create more relevant experiences and generate value at every touchpoint.', role: 'Turns physical screens into connected, measurable media.', tags: ['Digital Signage', 'Retail Media', 'Content Management', 'Campaign Management', 'Intelligent Content Distribution', 'Audience Intelligence', 'Media Performance'] },
+  { id: 'arch', name: 'Arch', terr: 'build', at: [10, 0], href: 'products/BeArch.dc.html', cat: 'Enterprise Architecture Intelligence Platform', tag: 'See your architecture. Shape your future.', value: 'Your architecture shouldn’t live in static documents. Connect systems, applications, infrastructure, dependencies and knowledge to understand the present and make better decisions about the future.', role: 'Keeps a living model of systems that the rest of the suite can reason about.', tags: ['Enterprise Architecture', 'Architecture Intelligence', 'Digital Twin', 'Knowledge Graph', 'System Mapping', 'Dependency Mapping', 'Impact Analysis', 'Architecture Governance'] },
+  { id: 'smart', name: 'Smart', terr: 'operate', at: [0, 10], href: 'products/BeSmart.dc.html', cat: 'Physical AI & Intelligent Operations Platform', tag: 'Turn the physical world into intelligence.', value: 'The physical world is full of information your company still can’t use. Turn cameras, sensors and operational events into intelligence to monitor, understand and automate your operations.', role: 'Turns physical-world events into signals for operations.', tags: ['Computer Vision', 'Intelligent Monitoring', 'Operational Safety', 'Access Control', 'Event Detection', 'People & Asset Tracking', 'Space Analytics', 'Alerts & Automation'] },
+];
+const T = [
+  ['build', 'Build', 'Construct & evolve', 'BeFast and BeArch: how software and architecture are created, understood and changed.'],
+  ['enable', 'Enable', 'Connect & govern', 'BeContext and BeWatch: the context and control layers every other product relies on.'],
+  ['operate', 'Operate', 'Operate & transform', 'BeSmart and BeViz: intelligence applied to physical spaces, operations and media.'],
+];
+const S = [
+  ['Software Engineering', 'Engineering knowledge lives in a few heads and thousands of repositories.', 'Standards, architecture and context shared with every team — and every coding agent.', 'fast context'],
+  ['Enterprise Architecture', 'Architecture is documented once and outdated by the next sprint.', 'A living map of systems and dependencies, with impact understood before every change.', 'arch context'],
+  ['Artificial Intelligence', 'AI pilots multiply faster than anyone can govern them.', 'Models, agents and costs made visible, governed and accountable.', 'watch context'],
+  ['Retail & Media', 'Screens in physical spaces show content, not results.', 'Every screen connected to audience, context and measurable performance.', 'viz'],
+  ['Industrial Operations', 'Cameras and sensors record everything and understand nothing.', 'Events detected, operations monitored and responses automated.', 'smart'],
+  ['Physical Security', 'Access and incidents are managed after the fact.', 'Spaces that perceive, alert and help teams act sooner.', 'smart'],
+  ['Logistics', 'People and assets move in ways no one sees end to end.', 'Tracking and space analytics turned into operational decisions.', 'smart context'],
+  ['Corporate Operations', 'Knowledge is scattered across documents, tools and teams.', 'Connected knowledge that answers, decides and automates — under control.', 'context watch'],
+];
+// each principle is a line on the 4 by 4 grid, extruded like the letters
+const E = [
+  ['Security', 'Security as a starting condition, not a layer added later.', [[[0, 0], [4, 0], [4, 4], [0, 4], [0, 0]]]],
+  ['Governance', 'Policies, permissions and traceability as part of the product.', [[[0, 0], [4, 0]], [[0, 2], [4, 2]], [[0, 4], [4, 4]]]],
+  ['Scalability', 'Designed to grow from a first team to the whole enterprise.', [[[0, 0], [0, 1]], [[2, 0], [2, 2.5]], [[4, 0], [4, 4]]]],
+  ['Interoperability', 'Open to the systems, data and tools you already run.', [[[0, 0], [2.5, 0], [2.5, 2.5], [0, 2.5], [0, 0]], [[1.5, 1.5], [4, 1.5], [4, 4], [1.5, 4], [1.5, 1.5]]]],
+  ['Flexibility', 'Adaptable to your processes, environments and deployment needs.', [[[0, 3], [1, 1], [2, 3], [3, 1], [4, 3]]]],
+  ['Integration', 'Products that connect to each other and to your existing stack.', [[[2, 0], [2, 4]], [[0, 2], [4, 2]]]],
+  ['Model independence', 'No lock-in to a single model or AI provider.', [[[0, 4], [1, 0]], [[1.5, 4], [2.5, 0]], [[3, 4], [4, 0]]]],
+];
+
+const by = id => P.find(p => p.id === id);
+const fig = (id, glass) => `<svg class="fig ${glass ? 'glass' : id}" viewBox="0 0 550 550" aria-hidden="true"><use href="#f-${id}"/></svg>`;
+const be = p => `<span class="be ${p.id}" role="img" aria-label="Be${p.name}">B<sup>e</sup><span>${p.name}</span></span>`;
+const walls = lines => {
+  const D = 1.5, at = ([x, y]) => [x * 100, 550 - y * 100].join(' ');
+  return `<svg class="fig glass" viewBox="0 0 550 550" aria-hidden="true">${lines.flatMap(l => l.slice(1).map((q, i) => {
+    const p = l[i], k = p[1] === q[1] ? 'lv' : (q[0] - p[0]) * (q[1] - p[1]) > 0 ? 'rs' : 'own';
+    return `<path class="${k}" d="M${at(p)}L${at(q)}L${at([q[0] + D, q[1] + D])}L${at([p[0] + D, p[1] + D])}Z"/>`;
+  })).join('')}</svg>`;
+};
+
+$('#menu .w').innerHTML = T.map(([k, n, d]) => `<div class="cell"><div class="mono"><b>${n}</b> — ${d}</div>${P.filter(p => p.terr === k).map(p => `<a href="${p.href}">${fig(p.id).replace('<svg', '<svg width="40"')}<span>${be(p)}<small>${p.tag}</small></span></a>`).join('')}</div>`).join('');
+$('.strip').innerHTML = P.map(p => `<a class="cell" href="${p.href}">${fig(p.id)}${be(p)}</a>`).join('');
+$('#table').insertAdjacentHTML('beforeend', S.map(([d, a, b, w]) => `<div class="row4 sol cell"><h3>${d}</h3><p>${a}</p><p class="now">${b}</p><div class="with">${w.split(' ').map(i => `<a href="${by(i).href}">${fig(i)}${be(by(i))}</a>`).join('')}</div></div>`).join(''));
+$('.four').innerHTML = E.map(([n, d, l]) => `<div class="cell">${walls(l)}<h3>${n}</h3><p>${d}</p></div>`).join('') + `<div class="cell last"><p class="mono" style="font-size:11px">Principles that guide how the suite evolves. Capabilities, certifications and availability vary by product and are confirmed case by case.</p></div>`;
+$('.uni').innerHTML = P.map(p => `<a class="cell ${p.id}" href="${p.href}"><span class="mono">${p.terr}</span>${fig(p.id)}${be(p)}<p>${p.tag}</p></a>`).join('');
+$('#fp').insertAdjacentHTML('beforeend', P.map(p => `<a href="${p.href}">Be${p.name}</a>`).join(''));
+
+// menu
+const open = $('#open'), menu = $('#menu'), toggle = on => { menu.hidden = !on; open.setAttribute('aria-expanded', on); };
+open.onclick = () => toggle(menu.hidden);
+addEventListener('keydown', e => { if (e.key === 'Escape' && !menu.hidden) { toggle(false); open.focus(); } });
+addEventListener('click', e => { if (!e.target.closest('header') || e.target.closest('header a')) toggle(false); });
+
+// films: they start when seen, rest when out of view, and stay finished once finished
+const seen = (el, fn, threshold = .35) => new IntersectionObserver(es => fn(es.at(-1).isIntersecting), { threshold }).observe(el);
+const film = (canvas, range, onEnd) => {
+  let over = false;
+  const m = createBuildersOS(canvas, { background: null, range, onEnd: () => { over = true; onEnd?.(); } });
+  return { see: v => v ? over || m.play() : m.pause(), again: () => { over = false; m.seek(range[0]); m.play(); }, end: () => m.destroy() };
+};
+// The OS of the cover, in the grammar of the motion: line, wall, color. Both letters at once, already in their place, in under two seconds.
+// Its extrusion leans toward the mouse. The front of the letters stays on the grid; only the back moves.
+{ const TIME = { trace: [0, .7], extrude: [.55, .45], color: [.9, .05, .4], end: 1.8 };   // seconds: start and length; for the color, start, step from facet to facet, length
+  // NEAR and FAR are the reach of the shift, in cells (1.5 at rest). FAR stays under 2: beyond that the O runs into the S and the bars of the S into each other.
+  const REST = 1.5, NEAR = .55, FAR = 1.95, SPEED = 7;
+  const OS = [[0, [[4, 4], [0, 4], [0, 0], [4, 0], [4, 4]], COLORS.main, COLORS.accent], [5.9875, [[4, 4], [0, 4], [0, 2], [4, 2], [4, 0], [0, 0]], COLORS.sun, COLORS.mint]];
+  const hero = $('.hero'), svg = $('#os'), again = $('.again');
+  const add = a => { const e = document.createElementNS('http://www.w3.org/2000/svg', 'path'); for (const k in a) e.setAttribute(k, a[k]); svg.append(e); return e; };
+  const seg = (t, [from, len]) => Math.max(0, Math.min(1, (t - from) / len));
+  const inOut = x => x < .5 ? 8 * x ** 4 : 1 - 8 * (1 - x) ** 4, out = x => 1 - (1 - x) ** 4, back = x => 1 + 2.7 * (x - 1) ** 3 + 1.7 * (x - 1) ** 2;
+  const d = (pts, off, close = 'Z') => 'M' + pts.map(([x, y]) => `${(x + off).toFixed(4)} ${(-y).toFixed(4)}`).join('L') + close;
+  const letters = OS.map(([off, line, own, both]) => {
+    const sides = line.slice(1).map((q, i) => [line[i], q]), flat = s => s[0][1] === s[1][1], wall = s => (x, y) => [s[0], s[1], [s[1][0] + x, s[1][1] + y], [s[0][0] + x, s[0][1] + y]];
+    const glass = sides.map(s => [add({ fill: '#fff', 'fill-opacity': flat(s) ? .34 : .2 }), wall(s)]);
+    const solid = fill => add({ fill, stroke: fill, 'stroke-width': .012, 'stroke-linejoin': 'round' });
+    const walls = [true, false].flatMap(lv => sides.filter(s => flat(s) === lv).map(s => [solid(lv ? COLORS.second : own), wall(s)]));
+    // at two corners a level and an upright wall overlap in a triangle
+    walls.push([solid(both), (x, y) => [[0, 4], [x, 4], [x, 4 + y]]], [solid(both), (x, y) => [[4, 0], [4 + x, y], [4, y]]]);
+    const pen = { fill: 'none', stroke: '#fff', 'stroke-width': 1.75, 'vector-effect': 'non-scaling-stroke', 'stroke-linecap': 'square' };
+    const points = [...new Map(line.map(q => [q.join(), q])).values()];
+    return { off, line, glass, walls, front: add(pen), rear: add(pen), points };
+  });
+  const upTo = (line, k) => {   // the line as far as the pen has come, k from 0 to 1
+    const len = line.slice(1).map((q, i) => Math.hypot(q[0] - line[i][0], q[1] - line[i][1])), pts = [line[0]]; let left = k * len.reduce((a, b) => a + b);
+    for (let i = 0; i < len.length && left > 0; left -= len[i++]) { const s = Math.min(1, left / len[i]), [a, b] = line[i], [u, v] = line[i + 1]; pts.push([a + (u - a) * s, b + (v - b) * s]); }
+    return pts;
+  };
+  let t = -1, to = [REST, REST], now = [REST, REST], frame = 0, last = 0;
+  const draw = () => {
+    const e = back(seg(t, TIME.extrude)), x = now[0] * e, y = now[1] * e, up = t > TIME.extrude[0], ink = 1 - seg(t, [TIME.color[0] + .1, .5]), done = t >= TIME.end;
+    letters.forEach(l => {
+      const drawn = inOut(seg(t, TIME.trace)), shift = l.line.map(([a, b]) => [a + x, b + y]);
+      l.front.setAttribute('d', d(upTo(l.line, drawn), l.off, ''));
+      l.front.setAttribute('visibility', drawn > 0 && !done ? 'visible' : 'hidden'); l.rear.setAttribute('visibility', up && !done ? 'visible' : 'hidden');
+      l.front.setAttribute('opacity', ink); l.rear.setAttribute('opacity', ink);
+      l.rear.setAttribute('d', d(shift, l.off, '') + l.points.map(([a, b]) => d([[a, b], [a + x, b + y]], l.off, '')).join(''));
+      for (const [el, pts] of l.glass) { el.setAttribute('visibility', up && !done ? 'visible' : 'hidden'); if (up && !done) el.setAttribute('d', d(pts(x, y), l.off)); }
+      l.walls.forEach(([el, pts], i) => { const k = out(seg(t, [TIME.color[0] + i * TIME.color[1], TIME.color[2]])); el.setAttribute('opacity', k); if (k) el.setAttribute('d', d(pts(x, y), l.off)); });
+    });
+  };
+  const tick = ms => {
+    const s = Math.max(0, Math.min(.05, (ms - last) / 1000)), k = 1 - Math.exp(-SPEED * s); last = ms;
+    if (t < TIME.end) { t = Math.min(TIME.end, t + s); if (t === TIME.end) again.classList.add('on'); }
+    now = now.map((v, i) => Math.abs(to[i] - v) < .001 ? to[i] : v + (to[i] - v) * k); draw();
+    frame = t < TIME.end || now.some((v, i) => v !== to[i]) ? requestAnimationFrame(tick) : 0;
+  };
+  const go = () => { if (t >= 0 && !frame) { last = performance.now(); frame = requestAnimationFrame(tick); } };
+  const play = () => { again.classList.remove('on'); t = 0; go(); };
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) { t = TIME.end; draw(); }
+  else {
+    const reach = v => REST + (v > 0 ? FAR - REST : REST - NEAR) * Math.max(-1, Math.min(1, v));
+    hero.addEventListener('pointermove', e => {
+      if (e.pointerType !== 'mouse') return;
+      const h = hero.getBoundingClientRect(), s = svg.getBoundingClientRect(), u = s.width / 13.7842, cx = s.left + 6.9 * u, cy = s.top + 8.2 * u;   // the middle of the OS
+      const x = e.clientX - cx, y = cy - e.clientY;
+      to = [reach(x / (x > 0 ? h.right - cx : (cx - h.left) * .7)), reach(y / (y > 0 ? cy - h.top : h.bottom - cy))]; go();
+    });
+    hero.addEventListener('pointerleave', () => { to = [REST, REST]; go(); });
+    again.onclick = play; seen(svg, v => { if (v && t < 0) play(); }, .2);
+  } }
+for (const c of $$('.stage canvas')) seen(c, film(c, [+c.dataset.from, +c.dataset.to]).see, .6);
+
+// products
+const tabs = $('.tabs'), panel = $('#panel'); let letter = null, inView = false;
+tabs.innerHTML = P.map(p => `<button type="button" role="tab" id="t-${p.id}" aria-controls="panel" class="cell ${p.id}" data-id="${p.id}">${fig(p.id)}${be(p)}<span class="mono">${p.terr}</span></button>`).join('');
+const pick = id => {
+  const p = by(id);
+  for (const b of tabs.children) { const on = b.dataset.id === id; b.setAttribute('aria-selected', on); b.tabIndex = on ? 0 : -1; $('.fig', b).classList.toggle('glass', !on); $('.fig', b).classList.toggle(b.dataset.id, on); }
+  panel.setAttribute('aria-labelledby', 't-' + id);
+  panel.className = 'panel lattice cell ' + id; $('.cat').textContent = p.cat; $('.name').innerHTML = be(p);
+  $('.info').innerHTML = `<h3>${p.tag}</h3><p>${p.value}</p><ul class="mono tags">${p.tags.map(t => `<li>${t}</li>`).join('')}</ul><a class="btn" href="${p.href}"><span>Discover Be${p.name}</span></a>`;
+  letter?.end(); letter = film($('#letter'), PARTS[id]); if (inView) letter.see(true);
+};
+pick('watch'); seen($('.mark'), v => { inView = v; letter.see(v); }, .4);
+tabs.onclick = e => { const b = e.target.closest('button'); if (b) pick(b.dataset.id); };
+tabs.onkeydown = e => {
+  const i = P.findIndex(p => p.id === document.activeElement.dataset.id), n = { ArrowDown: i + 1, ArrowRight: i + 1, ArrowUp: i - 1, ArrowLeft: i - 1, Home: 0, End: 5 }[e.key];
+  if (n === undefined) return; e.preventDefault(); const p = P[(n + 6) % 6]; pick(p.id); $('#t-' + p.id).focus();
+};
+
+// ecosystem
+{ const map = $('.map'); let node = 'context', filter = 'all';
+  map.innerHTML = `<span class="mono legend" style="top:calc(var(--e)*2.5)">Artificial intelligence<br>Enterprise knowledge<br>Observability<br>Identity</span>
+    <span class="mono legend" style="top:calc(var(--e)*12.5)">Orchestration<br>Governance<br>Integration<br>Automation</span>
+    <span class="glow far"></span><span class="glow"></span><div class="hub">Builders<svg viewBox="0 0 1148.75 550" role="img" aria-label="OS"><use href="#f-os"/></svg></div>
+    ${P.map(p => `<button type="button" class="node ${p.id}" data-id="${p.id}" style="left:calc(var(--e)*${p.at[0]});top:calc(var(--e)*${p.at[1] + 1})">${fig(p.id)}${be(p)}</button>`).join('')}`;
+  $('.filters').innerHTML = [['all', 'All'], ...T].map(([k, n]) => `<button type="button" class="mono cell" data-k="${k}">${n}</button>`).join('');
+  $('.terrs').innerHTML = T.map(([k, n, d, l]) => `<div class="terr cell" data-k="${k}"><div class="mono"><b>${n}</b> — ${d}</div><p>${l}</p></div>`).join('');
+  const show = () => {
+    const p = by(node), out = id => filter !== 'all' && by(id).terr !== filter;
+    for (const el of $$('[data-id]', map)) { const on = el.dataset.id === node; el.classList.toggle('on', on && !out(node)); el.classList.toggle('off', out(el.dataset.id)); if (el.matches('button')) el.setAttribute('aria-pressed', on); }
+    for (const b of $('.filters').children) b.setAttribute('aria-pressed', b.dataset.k === filter);
+    for (const t of $('.terrs').children) t.classList.toggle('off', filter !== 'all' && t.dataset.k !== filter);
+    $('.picked').className = 'picked cell ' + node;
+    $('.picked').innerHTML = `<div class="row">${fig(node)}${be(p)}</div><p>${p.role}</p><a href="${p.href}">Enter Be${p.name}</a>`;
+  };
+  map.onclick = e => { const b = e.target.closest('button'); if (b) { node = b.dataset.id; show(); } };
+  $('.filters').onclick = e => { const b = e.target.closest('button'); if (b) { filter = b.dataset.k; if (filter !== 'all' && by(node).terr !== filter) node = P.find(p => p.terr === filter).id; show(); } };
+  show(); }
+
+$('form').onsubmit = e => { e.preventDefault(); e.target.hidden = true; $('.done').hidden = false; };
+</script>
+</body>
+</html>
